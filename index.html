@@ -217,7 +217,7 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
 
   <!-- 처음 시작 -->
   <section class="screen on" id="s-start">
-    <div class="dots" id="dots"></div>
+    <!-- 12/21 처음 시작 위 진행 점 8개는 뺌(한 화면에서 한 번만 쓰여서, 사용자) -->
     <div class="body" style="display:flex;flex-direction:column;gap:14px;padding-top:12px">
       <div class="stage" style="height:330px"><img data-face="말하기" alt="바이"></div>
       <div class="b bai" style="max-width:100%">안녕, 나는 바이야. 굿바이에서
@@ -374,8 +374,6 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   const GREET = {새벽: `새벽 ${h12}시인데 아직 깨어 있네.\n잠이 안 와?`, 아침: `아침이네. 밥은 먹고 나왔냐?\n오늘 뭐 있어?`, 낮: `왔냐. 점심은 먹었고?\n오늘 뭐 하다 왔어?`, 저녁: `저녁 ${h12}시네. 오늘 하루 어땠어?`, 밤: `밤 ${h12}시네. 또 혼자 끙끙대고 있었냐?\n무슨 일인데.`};
   $("#greet").textContent = GREET[slot];
   $("#ctx").textContent = `${slot} ${h12}시 · 집 · 텍스트`;
-  // onboarding dots
-  $("#dots").innerHTML = Array.from({length: 8}, (_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("");
   $("#startBtn").onclick = () => go("s-home"); $("#skipBtn").onclick = () => go("s-home");
   // idle blink on visible faces
   const blink = () => { $$(".screen.on img[data-face='기본']").forEach(i => { i.src = src("감음"); setTimeout(() => i.src = src("기본"), 160); }); };
