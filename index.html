@@ -232,7 +232,7 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
     <div class="body" style="display:flex;flex-direction:column;gap:12px">
       <small style="color:var(--ink3);margin:0 2px">민서 · 진행 중 고민 <span id="ongoing">2</span></small>
       <div class="stage" style="height:380px"><img id="homeFace" data-face="기본" alt="바이" style="top:0"><div class="talk"><div class="said" id="homeSaid"></div><div class="say" id="greet" aria-live="polite"></div></div></div>
-      <button class="row" id="homeRow" data-go="s-list"><b>면접이 너무 떨림</b><small>11월 24일 · 진행 중</small></button>
+      <button class="row" id="homeRow" data-go="s-list"><b>면접이 너무 떨림</b><small>12월 16일 · 진행 중</small></button>
       <div class="chips" id="homeQuick"><button class="chip" data-start="응, 들어 봐">응, 들어 봐</button><button class="chip" data-start="그냥 들어줘">그냥 들어줘</button><button class="chip" data-go="s-list">기록 볼래</button></div>
     </div>
     <form class="inputbar" id="homeForm"><input id="homeIn" placeholder="바이한테 말하기…" autocomplete="off"><button class="send" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
@@ -526,7 +526,7 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   $("#alarmBtn").onclick = () => { const sel = $("#alarm .sel").textContent; addFromAction(sel); toast(`${sel}에 바이가 먼저 물어볼게요`); $("#prog").style.width = "45%"; setTimeout(() => go("s-save"), 900); };
   const d = new Date(); $("#saveDate").textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 · ${slot} ${h12}시`;
   $("#editBtn").onclick = () => { const t = $("#saveTitle"); const on = t.isContentEditable; t.contentEditable = on ? "false" : "true"; $("#editBtn").textContent = on ? "수정" : "완료"; if (!on) t.focus(); };
-  const ITEMS = [["11월 24일", "면접이 너무 떨림", "진행 중"], ["11월 20일", "팀플에서 나만 일함", "해결"], ["11월 17일", "휴학 고민", "해결"]];
+  const ITEMS = [["12월 16일", "면접이 너무 떨림", "진행 중"], ["12월 12일", "팀플에서 나만 일함", "해결"], ["12월 9일", "휴학 고민", "해결"]];
   let filter = "all", saved = false;
   $("#saveBtn").onclick = () => { setRow($("#saveTitle").textContent.trim() || "과제 시작", "진행 중"); if (!saved) { ITEMS.unshift([`${d.getMonth() + 1}월 ${d.getDate()}일`, $("#saveTitle").textContent.trim() || "과제 시작", "진행 중"]); saved = true; $("#ongoing").textContent = "3"; } toast("기록에 저장했어요"); go("s-list"); };
   function renderList() {
