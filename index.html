@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>굿바이 프로토타입</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -125,6 +125,26 @@ body{font-synthesis:none}
 .talk .say{position:static;white-space:pre-line}
 .talk .said{align-self:flex-end;max-width:80%;background:var(--navy);color:#fff;border-radius:18px 6px 18px 18px;padding:8px 13px;font-size:14px;white-space:pre-line;animation:pop .22s ease-out}
 .talk .said:empty{display:none}
+/* 12/20 개선: 말풍선을 그림 아래 끝에 붙여 스웨터 띠 없앰, 남는 높이는 바이 그림이 채움 */
+#s-home .talk{bottom:0}
+#s-home .stage{flex:1 1 auto;height:auto!important;min-height:200px}
+#s-home .stage img{height:max(397px,calc(100% + 17px))}
+/* 폰 키보드가 올라와 화면이 낮아지면 위 작은 글과 기록 줄을 숨겨 말풍선이 보이게 */
+@media(max-height:560px){#s-home .body>small,#homeRow}
+/* 실제 폰에선 폰 상태 표시줄이 따로 있으니 프로토타입 상태 표시줄은 숨김 */
+@media(max-width:480px) and (pointer:coarse){.status{display:none}.screen{top:0}}
+/* PC 보기용 키보드: 입력칸을 누르면 아래에서 올라옴 (실제 폰은 폰 키보드) */
+#kb{display:none;position:absolute;left:0;right:0;bottom:0;height:252px;background:#D5D8DE;padding:9px 3px 0;box-sizing:border-box;transform:translateY(100%);transition:transform .28s ease;z-index:30}
+html.present #kb{display:block}
+html.present .phone.kb-on #kb{transform:none}
+html.present .phone.kb-on .screen{bottom:252px}
+html.present .phone.kb-on .tabs,html.present .phone.kb-on #s-home .body>small,html.present .phone.kb-on #homeRow{display:none}
+#kb .r{display:flex;justify-content:center;gap:5px;margin-bottom:10px}
+#kb b{flex:0 0 32px;height:43px;border-radius:6px;background:#FDFDFE;box-shadow:0 1px 0 #9EA3AB;display:grid;place-items:center;font:400 19px "Gowun Dodum",system-ui,sans-serif;color:#1F2328;transition:background-color .08s}
+#kb b.fn{background:#B3B8C1;font-size:14px}
+#kb b.w{flex-basis:44px}#kb b.w2{flex-basis:50px}#kb b.sp{flex:1 1 auto}#kb b.go{flex-basis:72px;background:var(--navy);color:#fff}
+#kb b.dn{background:#B3B8C1}#kb b.fn.dn{background:#FDFDFE}#kb b.go.dn{background:#1C2133}
+#kb svg{width:19px;height:19px;fill:none;stroke:#1F2328;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 #s-home.dim .top,#s-home.dim .inputbar,#s-home.dim .chips,#s-home.dim .row,#s-home.dim small,#s-home.dim .tabs,#s-home.dim .said{opacity:0;transition:opacity .8s ease}
 #s-home.dim .say{background:var(--dark3);color:var(--dInk);border-color:transparent;transition:background-color 1.2s ease .3s,color 1.2s ease .3s}
 html.present body{background:#F5EEE3;gap:clamp(56px,8vw,140px);transition:background-color .9s ease}
@@ -180,8 +200,8 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
     </div>
     <div class="body" style="display:flex;flex-direction:column;gap:12px">
       <small style="color:var(--ink3);margin:0 2px">민서 · 진행 중 고민 <span id="ongoing">2</span></small>
-      <div class="stage" style="height:380px"><img id="homeFace" data-face="기본" alt="바이" style="top:0"><div class="talk"><div class="said" id="homeSaid"></div><div class="say" id="greet"></div></div></div>
-      <button class="row" data-go="s-list"><b>면접이 너무 떨림</b><small>11월 24일 · 진행 중</small></button>
+      <div class="stage" style="height:380px"><img id="homeFace" data-face="기본" alt="바이" style="top:0"><div class="talk"><div class="said" id="homeSaid"></div><div class="say" id="greet" aria-live="polite"></div></div></div>
+      <button class="row" id="homeRow" data-go="s-list"><b>면접이 너무 떨림</b><small>11월 24일 · 진행 중</small></button>
       <div class="chips" id="homeQuick"><button class="chip" data-start="응, 들어 봐">응, 들어 봐</button><button class="chip" data-start="그냥 들어줘">그냥 들어줘</button><button class="chip" data-go="s-list">기록 볼래</button></div>
     </div>
     <form class="inputbar" id="homeForm"><input id="homeIn" placeholder="바이한테 말하기…" autocomplete="off"><button class="send" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
@@ -201,7 +221,7 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
 
   <!-- 작은 행동 -->
   <section class="screen" id="s-action">
-    <div class="top"><button class="icon" data-go="s-chat" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1 style="font-size:18px">작은 행동</h1></div>
+    <div class="top"><button class="icon" data-go="s-home" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1 style="font-size:18px">작은 행동</h1></div>
     <div class="body" style="display:flex;flex-direction:column;gap:14px">
       <b style="font-size:20px">지금 할 것 하나만</b>
       <div><b style="font-size:18px;display:block;margin:0 0 12px">15분만 목차 짜 보기</b><div class="prog"><i id="prog"></i></div></div>
@@ -270,7 +290,7 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
       <div style="flex:1"></div>
       <button class="btn beige" id="callBtn"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>자살예방상담 109 전화하기</button>
       <button class="btn dline" id="trustBtn"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>믿는 사람에게 연락하기</button>
-      <button class="chip line" data-go="s-chat" style="align-self:center;background:none;border:0;color:var(--ink3)">대화로 돌아가기</button>
+      <button class="chip line" data-go="s-home" style="align-self:center;background:none;border:0;color:var(--ink3)">대화로 돌아가기</button>
     </div>
   </section>
 
@@ -286,13 +306,14 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   $$("img[data-face]").forEach(i => i.src = src(i.dataset.face));
-  const go = id => { $$(".screen").forEach(s => s.classList.toggle("on", s.id === id)); const p = $("#phone"); p.querySelector(".status").style.color = id === "s-serious" ? "var(--dInk)" : ""; p.style.background = id === "s-serious" ? "var(--dark)" : ""; if (id === "s-list") renderList(); if (id === "s-chat") startChat(); if (id === "s-serious") { const s = $("#s-serious"); s.classList.remove("enter"); void s.offsetWidth; s.classList.add("enter"); } };
+  const go = id => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); $$(".screen").forEach(s => s.classList.toggle("on", s.id === id)); const p = $("#phone"); p.querySelector(".status").style.color = id === "s-serious" ? "var(--dInk)" : ""; p.style.background = id === "s-serious" ? "var(--dark)" : ""; if (id === "s-list") renderList(); if (id === "s-chat") startChat(); if (id === "s-serious") { const s = $("#s-serious"); s.classList.remove("enter"); void s.offsetWidth; s.classList.add("enter"); } };
   // 대화 중 위험 신호: 대화 화면이 어두워진 뒤 진지 모드로 (12/16)
   const toSerious = () => { const c = $(".screen.on"), p = $("#phone"); c.classList.add("dim"); p.style.background = "var(--dark)"; p.querySelector(".status").style.color = "var(--dInk)"; setTimeout(() => { go("s-serious"); c.classList.remove("dim"); }, 1700); };
   document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { e.preventDefault(); go(b.dataset.go); } });
   // time-aware greeting (새벽/아침/낮/저녁/밤)
   const now = new Date(), h = now.getHours(), h12 = h % 12 || 12;
-  $("#clock").textContent = String(h).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  const tick = () => { const n = new Date(); $("#clock").textContent = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); };
+  tick(); setInterval(tick, 10000);
   const slot = h >= 1 && h <= 5 ? "새벽" : h <= 10 && h >= 6 ? "아침" : h <= 17 && h >= 11 ? "낮" : h <= 20 && h >= 18 ? "저녁" : "밤";
   const GREET = {새벽: `새벽 ${h12}시인데 아직 깨어 있네.\n잠이 안 와?`, 아침: `아침이네. 밥은 먹고 나왔냐?\n오늘 뭐 있어?`, 낮: `왔냐. 점심은 먹었고?\n오늘 뭐 하다 왔어?`, 저녁: `저녁 ${h12}시네. 오늘 하루 어땠어?`, 밤: `밤 ${h12}시네. 또 혼자 끙끙대고 있었냐?\n무슨 일인데.`};
   $("#greet").textContent = GREET[slot];
@@ -309,16 +330,23 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   const face = n => { curFace = n; chatFace.src = asrc(n); homeFace.dataset.face = n; homeFace.src = src(n); };
   const scroll = () => { const b = $("#chatBody"); b.scrollTop = b.scrollHeight; };
   const add = (who, text) => { if (who === "me") $("#homeSaid").textContent = text; const d = document.createElement("div"); d.className = "b " + who; d.textContent = text; msgs.appendChild(d); scroll(); return d; };
+  const setRow = (title, st) => { const d0 = new Date(); $("#homeRow").innerHTML = `<b>${esc(title)}</b><small>${d0.getMonth() + 1}월 ${d0.getDate()}일 · ${st}</small>`; };
   const chips = list => { const h = list.map(c => `<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join(""); quick.innerHTML = h; homeQuick.innerHTML = h + (msgs.children.length ? `<button class="chip line" data-go="s-chat">지난 대화 보기</button>` : ""); scroll(); };
   let step = 0, busy = false;
+  const DEFAULTS = () => step === 9 ? ["고마워"] : ["고민 있어", "그냥 들어줘", "지금 몇 시야?"];
+  const pending = [];  // 바이가 말하는 중에 보낸 말은 줄 세워 두었다가 차례로 답한다
   const CRISIS = ["죽고 싶", "죽어 버리고 싶", "자살", "자해", "사라지고 싶", "살고 싶지 않", "목숨을 끊", "극단적 선택", "뛰어내리고 싶"];
   const norm = s => String(s).replace(/[\s.,!?~…·'"“”‘’ㅠㅜ^]+/g, "").toLowerCase();
   const bai = (text, f, then) => {
     busy = true; face("말하기"); const t = add("bai typing", "…"); greetEl.textContent = "…";
-    setTimeout(() => { t.classList.remove("typing"); t.textContent = text; greetEl.textContent = text; face(f); busy = false; if (then) then(); scroll(); armIdle(); }, 650 + Math.min(900, text.length * 18));
+    setTimeout(() => { t.classList.remove("typing"); t.textContent = text; greetEl.textContent = text; face(f); busy = false; if (then) then();
+      if (!quick.children.length && !pending.length) chips(DEFAULTS());
+      scroll(); armIdle();
+      if (pending.length) setTimeout(() => { if (!busy && pending.length) reply(pending.shift()); }, 450); }, 650 + Math.min(900, text.length * 18));
   };
   const flows = {
     open(user) {
+      setRow($("#saveTitle").textContent.trim() || "과제 시작", "이야기 중");
       const late = /과제|내일|마감|레포트|리포트/.test(user);
       bai((late ? "내일까지인데 아직이라고? 잔소리는 미뤄 둘게." : "그랬구나. 잔소리는 미뤄 둘게.") + "\n위로가 필요해, 해결이 필요해?", "흘김", () => chips(["위로", "해결책", "그냥 듣기"]));
       step = 1;
@@ -410,6 +438,7 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
     const hit = wbFind(t, first);
     if (hit) {
       const [n, line] = hit;
+      if (n === "인사" && msgs.querySelector(".b.bai")) { const l2 = wbLine("반가워"); if (l2) return bai(l2, "웃음"); }
       if (n === "알림") return bai(line, "기본", () => setTimeout(() => go("s-action"), 1100));
       if (n === "작별") return bai(line, "윙크", () => chips(["기록 남길래"]));
       return bai(line, WB_FACE[n] || "기본");
@@ -427,18 +456,19 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   const armIdle = () => { clearTimeout(idle); idle = setTimeout(() => {
     if (busy || pokes >= 2 || !($("#s-chat").classList.contains("on") || $("#s-home").classList.contains("on")) || !msgs.children.length) return;
     const by = WB.replies["먼저 말 걸기"] || {}, lines = by["조용할 때"];
-    if (lines && lines.length) { pokes++; bai(pick("idle", lines), "기본"); }
+    if (lines && lines.length) { pokes++; $("#homeSaid").textContent = ""; bai(pick("idle", lines), "기본"); }
   }, 30000); };
   function startChat() {
     if (msgs.children.length) return;
     add("bai", greetEl.textContent || GREET[slot]); armIdle();
     chips(["과제가 내일까지인데 아직 시작도 못 했어", "그냥 들어줘", "너 누구야"]);
   }
-  const send = text => { if (!text || busy) return; pokes = 0; clearTimeout(idle); add("me", text); chips([]); reply(text); };
+  const send = text => { if (!text) return; pokes = 0; clearTimeout(idle); add("me", text); quick.innerHTML = ""; homeQuick.innerHTML = ""; if (busy) { pending.push(text); return; } reply(text); };
   quick.addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) send(b.dataset.q); });
   homeQuick.addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) send(b.dataset.q); });
   const openChat = first => { if (!first) return; if (!msgs.children.length) add("bai", greetEl.textContent); send(first); };
   $$("[data-start]").forEach(b => b.onclick = () => openChat(b.dataset.start));
+  $$(".send").forEach(b => b.addEventListener("mousedown", e => e.preventDefault()));
   $("#homeForm").onsubmit = e => { e.preventDefault(); const v = $("#homeIn").value.trim(); $("#homeIn").value = ""; openChat(v); };
   $("#chatForm").onsubmit = e => { e.preventDefault(); const v = $("#chatIn").value.trim(); $("#chatIn").value = ""; send(v); };
   // ---------- small action / save / list
@@ -449,7 +479,7 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   $("#editBtn").onclick = () => { const t = $("#saveTitle"); const on = t.isContentEditable; t.contentEditable = on ? "false" : "true"; $("#editBtn").textContent = on ? "수정" : "완료"; if (!on) t.focus(); };
   const ITEMS = [["11월 24일", "면접이 너무 떨림", "진행 중"], ["11월 20일", "팀플에서 나만 일함", "해결"], ["11월 17일", "휴학 고민", "해결"]];
   let filter = "all", saved = false;
-  $("#saveBtn").onclick = () => { if (!saved) { ITEMS.unshift([`${d.getMonth() + 1}월 ${d.getDate()}일`, $("#saveTitle").textContent.trim() || "과제 시작", "진행 중"]); saved = true; $("#ongoing").textContent = "3"; } toast("기록에 저장했어요"); go("s-list"); };
+  $("#saveBtn").onclick = () => { setRow($("#saveTitle").textContent.trim() || "과제 시작", "진행 중"); if (!saved) { ITEMS.unshift([`${d.getMonth() + 1}월 ${d.getDate()}일`, $("#saveTitle").textContent.trim() || "과제 시작", "진행 중"]); saved = true; $("#ongoing").textContent = "3"; } toast("기록에 저장했어요"); go("s-list"); };
   function renderList() {
     $("#items").innerHTML = ITEMS.filter(i => filter === "all" || i[2] === filter).map(([dt, t, st]) =>
       `<div class="item"><div><b>${esc(t)}</b><small>${esc(dt)}</small></div><span class="chip ${st === "해결" ? "line" : ""}" style="pointer-events:none">${esc(st)}</span></div>`).join("") || `<p class="note">아직 없어요.</p>`;
@@ -491,6 +521,36 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
     const pv = document.createElement("aside"); pv.id = "pv"; pv.setAttribute("aria-label", "화면 바로가기");
     pv.innerHTML = `<h2>굿바이</h2><p class="lead">까칠하지만 끝까지 들어주는<br>AI 고민 친구 바이</p><nav>${SC.map(([id, t, d]) => `<button type="button" data-go="${id}"><b>${t}</b><small>${d}</small></button>`).join("")}</nav><p class="note">휴대폰 화면도 직접 누를 수 있다.</p>`;
     document.body.insertBefore(pv, dev);
+    // 12/20 PC 보기 키보드 (두벌식). 입력칸을 누르면 올라오고, 치는 글자 자판이 눌린다. 녹화는 window.__kbType 으로 친다
+    const KB_ROWS = [["ㅂ","ㅈ","ㄷ","ㄱ","ㅅ","ㅛ","ㅕ","ㅑ","ㅐ","ㅔ"], ["ㅁ","ㄴ","ㅇ","ㄹ","ㅎ","ㅗ","ㅓ","ㅏ","ㅣ"], ["shift","ㅋ","ㅌ","ㅊ","ㅍ","ㅠ","ㅜ","ㅡ","bs"], ["sym","lang","space",".","enter"]];
+    const KB_LBL = {shift: '<svg viewBox="0 0 24 24"><path d="M12 4l8 8h-4.5v7h-7v-7H4z"/></svg>', bs: '<svg viewBox="0 0 24 24"><path d="M9 6h11v12H9l-6-6z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>', sym: "!#1", lang: "한/영", space: "", enter: "전송"};
+    const KB_CLS = {shift: "fn w", bs: "fn w", sym: "fn w2", lang: "fn w2", space: "sp", enter: "go"};
+    const kb = document.createElement("div"); kb.id = "kb"; kb.setAttribute("aria-hidden", "true");
+    kb.innerHTML = KB_ROWS.map(r => `<div class="r">${r.map(k => `<b data-k="${k}" class="${KB_CLS[k] || ""}">${KB_LBL[k] ?? k}</b>`).join("")}</div>`).join("");
+    ph.appendChild(kb);
+    const kbIn = () => document.documentElement.classList.contains("present");
+    document.addEventListener("focusin", e => { if (kbIn() && (e.target.id === "homeIn" || e.target.id === "chatIn")) ph.classList.add("kb-on"); });
+    document.addEventListener("focusout", e => { if (e.target.id === "homeIn" || e.target.id === "chatIn") setTimeout(() => { const a = document.activeElement; if (!a || (a.id !== "homeIn" && a.id !== "chatIn")) ph.classList.remove("kb-on"); }, 60); });
+    kb.addEventListener("mousedown", e => e.preventDefault());
+    const flash = k => { const el = kb.querySelector(`[data-k="${k}"]`); if (!el) return; el.classList.add("dn"); setTimeout(() => el.classList.remove("dn"), 120); };
+    const CODE = {KeyQ:"ㅂ",KeyW:"ㅈ",KeyE:"ㄷ",KeyR:"ㄱ",KeyT:"ㅅ",KeyY:"ㅛ",KeyU:"ㅕ",KeyI:"ㅑ",KeyO:"ㅐ",KeyP:"ㅔ",KeyA:"ㅁ",KeyS:"ㄴ",KeyD:"ㅇ",KeyF:"ㄹ",KeyG:"ㅎ",KeyH:"ㅗ",KeyJ:"ㅓ",KeyK:"ㅏ",KeyL:"ㅣ",KeyZ:"ㅋ",KeyX:"ㅌ",KeyC:"ㅊ",KeyV:"ㅍ",KeyB:"ㅠ",KeyN:"ㅜ",KeyM:"ㅡ",ShiftLeft:"shift",ShiftRight:"shift",Backspace:"bs",Space:"space",Enter:"enter",Period:"."};
+    document.addEventListener("keydown", e => { if (ph.classList.contains("kb-on") && CODE[e.code]) flash(CODE[e.code]); });
+    const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ", JONG = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
+    const SPLIT = {ㄲ:["shift","ㄱ"],ㄸ:["shift","ㄷ"],ㅃ:["shift","ㅂ"],ㅆ:["shift","ㅅ"],ㅉ:["shift","ㅈ"],ㅒ:["shift","ㅐ"],ㅖ:["shift","ㅔ"],ㅘ:["ㅗ","ㅏ"],ㅙ:["ㅗ","ㅐ"],ㅚ:["ㅗ","ㅣ"],ㅝ:["ㅜ","ㅓ"],ㅞ:["ㅜ","ㅔ"],ㅟ:["ㅜ","ㅣ"],ㅢ:["ㅡ","ㅣ"],ㄳ:["ㄱ","ㅅ"],ㄵ:["ㄴ","ㅈ"],ㄶ:["ㄴ","ㅎ"],ㄺ:["ㄹ","ㄱ"],ㄻ:["ㄹ","ㅁ"],ㄼ:["ㄹ","ㅂ"],ㄽ:["ㄹ","ㅅ"],ㄾ:["ㄹ","ㅌ"],ㄿ:["ㄹ","ㅍ"],ㅀ:["ㄹ","ㅎ"],ㅄ:["ㅂ","ㅅ"]};
+    const jamo = j => SPLIT[j] || [j];
+    const keysFor = ch => {
+      if (ch === " ") return ["space"];
+      if (ch === "." ) return ["."];
+      const c = ch.charCodeAt(0) - 0xAC00;
+      if (c >= 0 && c < 11172) { const jo = c % 28, ju = Math.floor(c / 28) % 21, ch0 = Math.floor(c / 588); return [...jamo(CHO[ch0]), ...jamo(JUNG[ju]), ...(jo ? jamo(JONG[jo]) : [])]; }
+      return /[ㄱ-ㅣ]/.test(ch) ? jamo(ch) : ["sym"];
+    };
+    const nap = ms => new Promise(r => setTimeout(r, ms));
+    window.__kbType = async (sel, text, d = 90) => {
+      const el = document.querySelector(sel); el.focus();
+      for (const ch of text) { for (const k of keysFor(ch)) { flash(k); await nap(d * 0.5); } el.value += ch; el.dispatchEvent(new Event("input", {bubbles: true})); await nap(d * 0.4); }
+    };
+    window.__kbEnter = () => flash("enter");
     const fit = () => {
       const on = innerWidth >= 900;
       document.documentElement.classList.toggle("present", on);
