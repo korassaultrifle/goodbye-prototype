@@ -56,6 +56,7 @@ body{margin:0;background:#E9EAEF;color:var(--ink);font:15px/1.5 "Gowun Dodum",sy
 .tabs{display:flex;height:60px;border-top:1px solid var(--line);background:var(--card);flex:none}
 .tab{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:11px "Gowun Dodum",sans-serif;color:var(--ink3);cursor:pointer}
 .tab.on{color:var(--navy);font-weight:400}
+.tab.on svg{stroke-width:2.4} /* 12/20 밤: 켜진 탭은 채우지 않고 색과 선 굵기로 (꺼진 탭 1.8) */
 .btn{width:100%;height:52px;border-radius:14px;border:0;background:var(--navy);color:#fff;font:16px "Gowun Dodum",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn.sec{background:var(--card);color:var(--navy);border:1.2px solid var(--navy)}
 .btn.beige{background:var(--beige);color:var(--dark)}
@@ -113,6 +114,33 @@ body{font-synthesis:none}
 #s-serious.enter .body>:nth-child(7){animation-delay:2s}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){.phone,.phone .status{transition:none}#s-serious.enter .top,#s-serious.enter .body>*{animation:none}}
+/* 12/21 마이크로 모션 추가. 버튼 눌림: 누르는 동안 0.96배로 작아졌다가 0.1초에 돌아옴 / 화면 전환: 새 화면이 0.25초 동안 옅게 나타남 */
+.btn,.chip,.send,.icon,.tab,.pick button,.face-row button{transition:transform .1s ease}
+:is(.btn,.chip,.send,.icon,.tab,.pick button,.face-row button):active{transform:scale(.96)}
+.screen.on{animation:scrIn .25s ease-out}
+@keyframes scrIn{from{opacity:0}}
+/* 12/21 기록 탭 달력·일정 (지금 있는 색·칩·목록 줄만 씀) */
+.calhead{display:flex;align-items:center;gap:4px;margin:2px 0 6px}
+.calhead b{flex:1;text-align:center;font-weight:400;font-size:17px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.calgrid .wd{font-size:11.5px;color:var(--ink3);padding:2px 0 4px}
+.calgrid button{border:0;background:none;border-radius:12px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:14px "Gowun Dodum",sans-serif;color:var(--ink);cursor:pointer;padding:0}
+.calgrid button.out{visibility:hidden}
+.calgrid button.today{box-shadow:inset 0 0 0 1.2px var(--navy)}
+.calgrid button.sel{background:var(--navy);color:#fff}
+.calgrid .pts{display:flex;gap:3px;height:6px}
+.calgrid .pts i{width:6px;height:6px;border-radius:50%;background:var(--navy)}
+.calgrid .pts i.plan{background:var(--beige);box-shadow:inset 0 0 0 1px #6B5A3E}
+.calgrid button.sel .pts i{background:#fff}
+.calgrid button.sel .pts i.plan{background:var(--beige)}
+.callegend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--ink3);margin:8px 0 2px}
+.callegend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--navy);margin-right:5px;vertical-align:1px}
+.callegend i.plan{background:var(--beige);box-shadow:inset 0 0 0 1px #6B5A3E}
+.dayhead{font-size:15px;margin:14px 2px 2px}
+.item .del{width:34px;height:34px}
+.sheetin{width:100%;height:46px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:0 14px;font:15px "Gowun Dodum",sans-serif;color:var(--ink);box-sizing:border-box}
+.dialog.left{text-align:left}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none}:is(.btn,.chip,.send,.icon,.tab,.pick button,.face-row button):active{transform:none}}
 /* 12/20 휴대폰 안 스크롤 막대 숨김 (PC에서 회색 막대가 보여서) */
 .phone .body,.phone .msgs{scrollbar-width:none}
 .phone ::-webkit-scrollbar{display:none}
@@ -144,6 +172,9 @@ html.present .phone.kb-on .tabs,html.present .phone.kb-on #s-home .body>small,ht
 #kb b.fn{background:#B3B8C1;font-size:14px}
 #kb b.w{flex-basis:44px}#kb b.w2{flex-basis:50px}#kb b.sp{flex:1 1 auto}#kb b.go{flex-basis:72px;background:var(--navy);color:#fff}
 #kb b.dn{background:#B3B8C1}#kb b.fn.dn{background:#FDFDFE}#kb b.go.dn{background:#1C2133}
+/* 누른 자판이 위로 크게 떠오름 (폰 키보드 미리보기처럼) */
+#kbPop{position:absolute;display:none;pointer-events:none;box-sizing:border-box;height:62px;background:#FDFDFE;border-radius:10px;box-shadow:0 3px 10px rgba(30,34,45,.22),0 0 0 .5px rgba(30,34,45,.14);font:400 32px "Gowun Dodum",system-ui,sans-serif;color:#1F2328;text-align:center;line-height:60px;z-index:5}
+#kbPop.on{display:block}
 #kb svg{width:19px;height:19px;fill:none;stroke:#1F2328;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 #s-home.dim .top,#s-home.dim .inputbar,#s-home.dim .chips,#s-home.dim .row,#s-home.dim small,#s-home.dim .tabs,#s-home.dim .said{opacity:0;transition:opacity .8s ease}
 #s-home.dim .say{background:var(--dark3);color:var(--dInk);border-color:transparent;transition:background-color 1.2s ease .3s,color 1.2s ease .3s}
@@ -253,11 +284,21 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
 
   <!-- 기록 목록 -->
   <section class="screen" id="s-list">
-    <div class="top"><h1>기록</h1><span class="sp"></span></div>
+    <div class="top"><h1>기록</h1><span class="sp"></span><div class="chips" id="viewSw"><button class="chip sel" data-v="list">목록</button><button class="chip line" data-v="cal">달력</button></div></div>
     <div class="body list">
+      <div id="calView" hidden>
+        <div class="calhead"><button class="icon" id="calPrev" aria-label="지난달"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><b id="calMonth">12월</b><button class="icon" id="calNext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+        <div class="calgrid" id="calGrid"></div>
+        <div class="callegend"><span><i></i>고민</span><span><i class="plan"></i>일정</span></div>
+        <div class="dayhead" id="dayHead"></div>
+        <div id="dayItems"></div>
+        <button class="btn sec" id="planAdd" style="margin-top:12px">일정 넣기</button>
+      </div>
+      <div id="listView">
       <div class="chips" id="filters" style="margin-bottom:12px"><button class="chip sel" data-f="all">전체</button><button class="chip line" data-f="진행 중">진행 중</button><button class="chip line" data-f="해결">해결</button></div>
       <div id="items"></div>
       <p class="statline">이번 달 해결한 고민 <span id="solved">2개</span></p>
+      </div>
     </div>
     <nav class="tabs"><button class="tab" data-go="s-home"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>대화</button><button class="tab on" data-go="s-list"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>기록</button><button class="tab" data-go="s-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button></nav>
   </section>
@@ -295,6 +336,14 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   </section>
 
   <div class="overlay" id="ov"><div class="dialog"><p id="ovText" style="margin:0 0 14px"></p><button class="btn" id="ovOk">확인</button></div></div>
+  <div class="overlay" id="planOv"><div class="dialog left">
+    <b style="font-size:17px;font-weight:400;display:block;margin:0 0 4px">일정 넣기</b>
+    <small id="planDate" style="display:block;color:var(--ink3);font-size:12.5px;margin:0 0 12px"></small>
+    <input class="sheetin" id="planText" placeholder="할 일 하나만 (예: 15분만 목차 짜 보기)" maxlength="30" aria-label="할 일">
+    <div class="lab">시간</div>
+    <div class="chips" id="planTime"><button class="chip sel">오전 9시</button><button class="chip">오후 3시</button><button class="chip">밤 9시</button><button class="chip">밤 11시 반</button></div>
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn sec" id="planCancel">취소</button><button class="btn" id="planSave">넣기</button></div>
+  </div></div>
   <div class="toast" id="toast"></div>
 </div>
 
@@ -474,7 +523,7 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   // ---------- small action / save / list
   $("#alarm").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; $$("#alarm .chip").forEach(c => c.classList.toggle("sel", c === b)); });
   const toast = t => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 1800); };
-  $("#alarmBtn").onclick = () => { const sel = $("#alarm .sel").textContent; toast(`${sel}에 바이가 먼저 물어볼게요`); $("#prog").style.width = "45%"; setTimeout(() => go("s-save"), 900); };
+  $("#alarmBtn").onclick = () => { const sel = $("#alarm .sel").textContent; addFromAction(sel); toast(`${sel}에 바이가 먼저 물어볼게요`); $("#prog").style.width = "45%"; setTimeout(() => go("s-save"), 900); };
   const d = new Date(); $("#saveDate").textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 · ${slot} ${h12}시`;
   $("#editBtn").onclick = () => { const t = $("#saveTitle"); const on = t.isContentEditable; t.contentEditable = on ? "false" : "true"; $("#editBtn").textContent = on ? "수정" : "완료"; if (!on) t.focus(); };
   const ITEMS = [["11월 24일", "면접이 너무 떨림", "진행 중"], ["11월 20일", "팀플에서 나만 일함", "해결"], ["11월 17일", "휴학 고민", "해결"]];
@@ -486,6 +535,62 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
     $("#solved").textContent = ITEMS.filter(i => i[2] === "해결").length + "개";
   }
   $("#filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; $$("#filters .chip").forEach(c => { c.classList.toggle("sel", c === b); c.classList.toggle("line", c !== b); }); renderList(); });
+  // ---------- 12/21 기록 탭 달력·일정 (일정은 이 브라우저에 저장)
+  const KEY = "bai.plans.v1", TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
+  const ymd = dt => `${dt.getFullYear()}-${dt.getMonth() + 1}-${dt.getDate()}`;
+  const WD = ["일", "월", "화", "수", "목", "금", "토"];
+  const md = dt => `${dt.getMonth() + 1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})`;
+  const T_ORDER = t => { const m = t.match(/(오전|오후|밤|낮)?\s*(\d+)시(?:\s*(\d+)분| 반)?/); if (!m) return 0; let hh = +m[2] % 12; if (m[1] === "오후" || m[1] === "밤" || m[1] === "낮") hh += 12; return hh * 60 + (m[3] ? +m[3] : t.includes("반") ? 30 : 0); };
+  let plans;
+  try { plans = JSON.parse(localStorage.getItem(KEY) || "null"); } catch { plans = null; }
+  if (!Array.isArray(plans)) { const d2 = new Date(TODAY); d2.setDate(d2.getDate() + 2); plans = [{ d: ymd(d2), t: "오후 3시", title: "면접 예상 질문 3개 소리 내어 말하기" }]; }
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(plans)); } catch {} };
+  const recDate = str => { const m = String(str).match(/(\d+)월 (\d+)일/); return m ? `${TODAY.getFullYear()}-${+m[1]}-${+m[2]}` : ""; };
+  let calM = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), selD = new Date(TODAY);
+  function renderCal() {
+    $("#calMonth").textContent = `${calM.getFullYear() !== TODAY.getFullYear() ? calM.getFullYear() + "년 " : ""}${calM.getMonth() + 1}월`;
+    const first = calM.getDay(), days = new Date(calM.getFullYear(), calM.getMonth() + 1, 0).getDate();
+    let h = WD.map(w => `<span class="wd">${w}</span>`).join("");
+    for (let i = 0; i < first; i++) h += `<button class="out" tabindex="-1" aria-hidden="true"></button>`;
+    for (let day = 1; day <= days; day++) {
+      const dt = new Date(calM.getFullYear(), calM.getMonth(), day), k = ymd(dt);
+      const worry = ITEMS.some(it => recDate(it[0]) === k), plan = plans.some(p => p.d === k);
+      const cls = [k === ymd(TODAY) ? "today" : "", k === ymd(selD) ? "sel" : ""].join(" ");
+      h += `<button class="${cls}" data-day="${day}" aria-label="${md(dt)}${worry ? ", 고민 있음" : ""}${plan ? ", 일정 있음" : ""}">${day}<span class="pts">${worry ? "<i></i>" : ""}${plan ? '<i class="plan"></i>' : ""}</span></button>`;
+    }
+    $("#calGrid").innerHTML = h;
+    renderDay();
+  }
+  function renderDay() {
+    const k = ymd(selD);
+    $("#dayHead").textContent = md(selD);
+    const ws = ITEMS.filter(it => recDate(it[0]) === k).map(([dt, t, st]) =>
+      `<div class="item"><div><b>${esc(t)}</b><small>고민 기록</small></div><span class="chip ${st === "해결" ? "line" : ""}" style="pointer-events:none">${esc(st)}</span></div>`);
+    const ps = plans.map((p, i) => [p, i]).filter(([p]) => p.d === k).sort((a, b) => T_ORDER(a[0].t) - T_ORDER(b[0].t)).map(([p, i]) =>
+      `<div class="item"><div><b>${esc(p.title)}</b><small>${esc(p.t)}${p.from ? " · " + esc(p.from) : ""}</small></div><button class="icon del" data-del="${i}" aria-label="${esc(p.title)} 지우기"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`);
+    $("#dayItems").innerHTML = [...ws, ...ps].join("") || `<p class="note" style="text-align:left;margin:8px 2px 0">이날은 아직 없어요.</p>`;
+  }
+  $("#viewSw").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; const cal = b.dataset.v === "cal"; $$("#viewSw .chip").forEach(c => { c.classList.toggle("sel", c === b); c.classList.toggle("line", c !== b); }); $("#calView").hidden = !cal; $("#listView").hidden = cal; if (cal) renderCal(); });
+  $("#calPrev").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); renderCal(); };
+  $("#calNext").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1); renderCal(); };
+  $("#calGrid").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (!b) return; selD = new Date(calM.getFullYear(), calM.getMonth(), +b.dataset.day); renderCal(); });
+  $("#dayItems").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; plans.splice(+b.dataset.del, 1); keep(); renderCal(); toast("일정을 지웠어요"); });
+  $("#planAdd").onclick = () => { $("#planDate").textContent = md(selD); $("#planText").value = ""; $("#planOv").classList.add("on"); setTimeout(() => $("#planText").focus(), 50); };
+  $("#planTime").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; $$("#planTime .chip").forEach(c => c.classList.toggle("sel", c === b)); });
+  $("#planCancel").onclick = () => $("#planOv").classList.remove("on");
+  $("#planSave").onclick = () => {
+    const title = $("#planText").value.trim(); if (!title) { $("#planText").focus(); return; }
+    const t = $("#planTime .sel").textContent;
+    plans.push({ d: ymd(selD), t, title }); keep(); $("#planOv").classList.remove("on"); renderCal();
+    toast(`${md(selD).replace(/ \(.\)$/, "")} ${t}에 바이가 먼저 물어볼게요`);
+  };
+  // 작은 행동의 알림을 일정에도 넣는다
+  const addFromAction = sel => {
+    const n = new Date(), when = new Date(TODAY); let t = sel;
+    if (sel.includes("15분")) { const x = new Date(n.getTime() + 15 * 60000); when.setTime(new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()); const hh = x.getHours(); t = `${hh < 12 ? "오전" : hh < 21 ? "오후" : "밤"} ${hh % 12 || 12}시${x.getMinutes() ? " " + x.getMinutes() + "분" : ""}`; }
+    else if (sel.includes("내일")) { when.setDate(when.getDate() + 1); t = "오전 9시"; }
+    plans.push({ d: ymd(when), t, title: "15분만 목차 짜 보기", from: "작은 행동" }); keep();
+  };
   // ---------- serious mode
   const ov = t => { $("#ovText").textContent = t; $("#ov").classList.add("on"); };
   $("#ovOk").onclick = () => $("#ov").classList.remove("on");
@@ -532,23 +637,61 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
     document.addEventListener("focusin", e => { if (kbIn() && (e.target.id === "homeIn" || e.target.id === "chatIn")) ph.classList.add("kb-on"); });
     document.addEventListener("focusout", e => { if (e.target.id === "homeIn" || e.target.id === "chatIn") setTimeout(() => { const a = document.activeElement; if (!a || (a.id !== "homeIn" && a.id !== "chatIn")) ph.classList.remove("kb-on"); }, 60); });
     kb.addEventListener("mousedown", e => e.preventDefault());
-    const flash = k => { const el = kb.querySelector(`[data-k="${k}"]`); if (!el) return; el.classList.add("dn"); setTimeout(() => el.classList.remove("dn"), 120); };
-    const CODE = {KeyQ:"ㅂ",KeyW:"ㅈ",KeyE:"ㄷ",KeyR:"ㄱ",KeyT:"ㅅ",KeyY:"ㅛ",KeyU:"ㅕ",KeyI:"ㅑ",KeyO:"ㅐ",KeyP:"ㅔ",KeyA:"ㅁ",KeyS:"ㄴ",KeyD:"ㅇ",KeyF:"ㄹ",KeyG:"ㅎ",KeyH:"ㅗ",KeyJ:"ㅓ",KeyK:"ㅏ",KeyL:"ㅣ",KeyZ:"ㅋ",KeyX:"ㅌ",KeyC:"ㅊ",KeyV:"ㅍ",KeyB:"ㅠ",KeyN:"ㅜ",KeyM:"ㅡ",ShiftLeft:"shift",ShiftRight:"shift",Backspace:"bs",Space:"space",Enter:"enter",Period:"."};
-    document.addEventListener("keydown", e => { if (ph.classList.contains("kb-on") && CODE[e.code]) flash(CODE[e.code]); });
-    const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ", JONG = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
-    const SPLIT = {ㄲ:["shift","ㄱ"],ㄸ:["shift","ㄷ"],ㅃ:["shift","ㅂ"],ㅆ:["shift","ㅅ"],ㅉ:["shift","ㅈ"],ㅒ:["shift","ㅐ"],ㅖ:["shift","ㅔ"],ㅘ:["ㅗ","ㅏ"],ㅙ:["ㅗ","ㅐ"],ㅚ:["ㅗ","ㅣ"],ㅝ:["ㅜ","ㅓ"],ㅞ:["ㅜ","ㅔ"],ㅟ:["ㅜ","ㅣ"],ㅢ:["ㅡ","ㅣ"],ㄳ:["ㄱ","ㅅ"],ㄵ:["ㄴ","ㅈ"],ㄶ:["ㄴ","ㅎ"],ㄺ:["ㄹ","ㄱ"],ㄻ:["ㄹ","ㅁ"],ㄼ:["ㄹ","ㅂ"],ㄽ:["ㄹ","ㅅ"],ㄾ:["ㄹ","ㅌ"],ㄿ:["ㄹ","ㅍ"],ㅀ:["ㄹ","ㅎ"],ㅄ:["ㅂ","ㅅ"]};
-    const jamo = j => SPLIT[j] || [j];
-    const keysFor = ch => {
-      if (ch === " ") return ["space"];
-      if (ch === "." ) return ["."];
-      const c = ch.charCodeAt(0) - 0xAC00;
-      if (c >= 0 && c < 11172) { const jo = c % 28, ju = Math.floor(c / 28) % 21, ch0 = Math.floor(c / 588); return [...jamo(CHO[ch0]), ...jamo(JUNG[ju]), ...(jo ? jamo(JONG[jo]) : [])]; }
-      return /[ㄱ-ㅣ]/.test(ch) ? jamo(ch) : ["sym"];
+    const pop = document.createElement("i"); pop.id = "kbPop"; kb.appendChild(pop);
+    let popT = 0;
+    const DBL = {ㄱ:"ㄲ",ㄷ:"ㄸ",ㅂ:"ㅃ",ㅅ:"ㅆ",ㅈ:"ㅉ",ㅐ:"ㅒ",ㅔ:"ㅖ"};
+    const flash = (k, label) => {
+      const el = kb.querySelector(`[data-k="${k}"]`); if (!el) return;
+      el.classList.add("dn"); setTimeout(() => el.classList.remove("dn"), 140);
+      if (el.classList.contains("fn") || el.classList.contains("sp") || el.classList.contains("go")) return;
+      const w = el.offsetWidth + 16;
+      pop.textContent = label || k; pop.style.width = w + "px";
+      pop.style.left = (el.offsetLeft - 8) + "px"; pop.style.top = (el.offsetTop - 58) + "px";
+      pop.classList.add("on"); clearTimeout(popT); popT = setTimeout(() => pop.classList.remove("on"), 170);
     };
-    const nap = ms => new Promise(r => setTimeout(r, ms));
-    window.__kbType = async (sel, text, d = 90) => {
+    const CODE = {KeyQ:"ㅂ",KeyW:"ㅈ",KeyE:"ㄷ",KeyR:"ㄱ",KeyT:"ㅅ",KeyY:"ㅛ",KeyU:"ㅕ",KeyI:"ㅑ",KeyO:"ㅐ",KeyP:"ㅔ",KeyA:"ㅁ",KeyS:"ㄴ",KeyD:"ㅇ",KeyF:"ㄹ",KeyG:"ㅎ",KeyH:"ㅗ",KeyJ:"ㅓ",KeyK:"ㅏ",KeyL:"ㅣ",KeyZ:"ㅋ",KeyX:"ㅌ",KeyC:"ㅊ",KeyV:"ㅍ",KeyB:"ㅠ",KeyN:"ㅜ",KeyM:"ㅡ",ShiftLeft:"shift",ShiftRight:"shift",Backspace:"bs",Space:"space",Enter:"enter",Period:"."};
+    document.addEventListener("keydown", e => { if (ph.classList.contains("kb-on") && CODE[e.code]) { const k = CODE[e.code]; flash(k, e.shiftKey && DBL[k] ? DBL[k] : k); } });
+    const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ", JONG = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
+    const SHIFTED = {ㄲ:"ㄱ",ㄸ:"ㄷ",ㅃ:"ㅂ",ㅆ:"ㅅ",ㅉ:"ㅈ",ㅒ:"ㅐ",ㅖ:"ㅔ"};
+    const VSPLIT = {ㅘ:["ㅗ","ㅏ"],ㅙ:["ㅗ","ㅐ"],ㅚ:["ㅗ","ㅣ"],ㅝ:["ㅜ","ㅓ"],ㅞ:["ㅜ","ㅔ"],ㅟ:["ㅜ","ㅣ"],ㅢ:["ㅡ","ㅣ"]};
+    const JSPLIT = {ㄳ:["ㄱ","ㅅ"],ㄵ:["ㄴ","ㅈ"],ㄶ:["ㄴ","ㅎ"],ㄺ:["ㄹ","ㄱ"],ㄻ:["ㄹ","ㅁ"],ㄼ:["ㄹ","ㅂ"],ㄽ:["ㄹ","ㅅ"],ㄾ:["ㄹ","ㅌ"],ㄿ:["ㄹ","ㅍ"],ㅀ:["ㄹ","ㅎ"],ㅄ:["ㅂ","ㅅ"]};
+    const JJOIN = Object.fromEntries(Object.entries(JSPLIT).map(([j, [a, b]]) => [a + b, j]));
+    const dec = ch => { const c = ch ? ch.charCodeAt(0) - 0xAC00 : -1; return c >= 0 && c < 11172 ? [CHO[Math.floor(c / 588)], JUNG[Math.floor(c / 28) % 21], JONG[c % 28].trim()] : null; };
+    const com = (c, v, j) => String.fromCharCode(0xAC00 + (CHO.indexOf(c) * 21 + JUNG.indexOf(v)) * 28 + (j ? JONG.indexOf(j) : 0));
+    const keyOf = j => SHIFTED[j] ? [["shift", ""], [SHIFTED[j], j]] : [[j, j]];  // [자판, 떠오르는 글자]
+    let kbSpeed = 1; const nap = ms => new Promise(r => setTimeout(r, ms * kbSpeed));
+    window.__kbSpeed = v => { kbSpeed = v; };  // 녹화 길이 맞출 때만 (1 = 보통)
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    // 사람처럼 치기: 자판 하나에 0.15~0.25초, 띄어쓰기 앞뒤로 조금 쉬고, 가끔 생각하듯 멈춤. 글자는 폰처럼 ㄱ, 고, 과 순서로 조합된다
+    window.__kbType = async (sel, text) => {
       const el = document.querySelector(sel); el.focus();
-      for (const ch of text) { for (const k of keysFor(ch)) { flash(k); await nap(d * 0.5); } el.value += ch; el.dispatchEvent(new Event("input", {bubbles: true})); await nap(d * 0.4); }
+      const show = v => { el.value = v; el.dispatchEvent(new Event("input", {bubbles: true})); };
+      const press = async (keys, after) => { for (const [k, lab] of keys) { flash(k, lab); await nap(k === "shift" ? rnd(90, 140) : rnd(150, 250)); } if (after !== undefined) show(after); };
+      let out = el.value, prevHangul = false;
+      for (const ch of text) {
+        const d = dec(ch);
+        if (!d) {
+          if (ch === " ") { await nap(rnd(60, 160)); flash("space"); out += ch; show(out); await nap(Math.random() < 0.18 ? rnd(450, 800) : rnd(200, 340)); }
+          else { flash(/[.]/.test(ch) ? "." : "sym"); await nap(rnd(200, 320)); out += ch; show(out); }
+          prevHangul = false; continue;
+        }
+        const [C, V, J] = d, last = prevHangul ? dec(out.slice(-1)) : null;
+        // 첫소리: 앞 글자에 받침이 비어 있거나 겹받침이 되면 폰처럼 잠깐 앞 글자 받침으로 붙었다가 모음을 치면 넘어온다
+        let carry = null;
+        if (last && !last[2] && JONG.includes(C)) carry = com(last[0], last[1], C);
+        else if (last && last[2] && JJOIN[last[2] + C]) carry = com(last[0], last[1], JJOIN[last[2] + C]);
+        const ck = keyOf(C);
+        for (let i = 0; i < ck.length; i++) await press([ck[i]], i === ck.length - 1 ? (carry ? out.slice(0, -1) + carry : out + C) : undefined);
+        const vs = VSPLIT[V] || [V];
+        await press(keyOf(vs[0]), out + com(C, vs[0]));
+        if (vs.length > 1) await press(keyOf(vs[1]), out + com(C, V));
+        if (J) {
+          const js = JSPLIT[J] || [J];
+          await press(keyOf(js[0]), out + com(C, V, js[0]));
+          if (js.length > 1) await press(keyOf(js[1]), out + com(C, V, J));
+        }
+        out += ch; prevHangul = true;
+      }
     };
     window.__kbEnter = () => flash("enter");
     const fit = () => {
