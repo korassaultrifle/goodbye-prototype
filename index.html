@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>굿바이 프로토타입</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 밤에 조용히 켜 보는 고민 친구 앱, 단정하게
+   IDEA: 실제로 눌러 보는 굿바이 앱 한 대 (처음 시작, 홈, 대화, 작은 행동, 기록)
+   PICTURE: 화면 속 바이 얼굴이 대화에 따라 표정을 바꿈
+   COLOUR and TYPE: 네이비 #343F64 · 베이지 #EFE1CB · 하늘 #C3D6F0, 고운돋움(12/14 Noto Sans KR에서 바꿈)
+   LAYOUT: 가운데 휴대폰 한 대, 좁은 화면에선 휴대폰이 화면을 꽉 채움 */
+:root{color-scheme:light;--navy:#343F64;--beige:#EFE1CB;--sky:#C3D6F0;--bg:#F7F7F9;--card:#FCFCFD;--ink:#1F2328;--ink2:#5C6370;--ink3:#8A909A;--line:#E6E8EC;--beigeL:#F5EEE3;--dark:#1C2133;--dark2:#262D45;--dark3:#2F3754;--dInk:#EEF1F7}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#E9EAEF;color:var(--ink);font:15px/1.5 "Gowun Dodum",system-ui,sans-serif;word-break:keep-all;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.phone{position:relative;width:390px;height:min(844px,100vh);background:var(--bg);border-radius:40px;border:0;overflow:hidden;display:flex;flex-direction:column}
+@media(max-width:480px){body{background:var(--bg)}.phone{width:100vw;height:100vh;border-radius:0;border:0}}
+.status{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 34px;font-weight:400;font-size:15px;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.status .sys{display:flex;align-items:center;gap:6px}
+.status .sys svg{display:block}
+.status .bat{width:23px;height:11.5px;border:1.2px solid currentColor;border-radius:3.5px;position:relative;opacity:.95}
+.status .bat:before{content:"";position:absolute;right:-3.6px;top:3.2px;width:1.6px;height:3.8px;border-radius:0 1px 1px 0;background:currentColor;opacity:.5}
+.status .bat:after{content:"";position:absolute;inset:1.6px 5px 1.6px 1.6px;background:currentColor;border-radius:1.6px}
+.screen{position:absolute;inset:40px 0 0 0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.top{display:flex;align-items:center;gap:10px;padding:6px 18px 10px;flex:none}
+.top h1{font-size:22px;margin:0;font-weight:400}
+.top .sp{flex:1}
+.icon{width:40px;height:40px;border:0;background:none;border-radius:12px;display:grid;place-items:center;cursor:pointer;color:var(--ink2)}
+.icon:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.tab svg{width:22px!important;height:22px!important}
+.icon svg,.tab svg,.btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.body{flex:1;overflow-y:auto;padding:0 16px 16px}
+.stage{position:relative;overflow:hidden;height:320px;flex:none}
+.stage img{position:absolute;left:50%;top:-6px;height:397px;width:auto;transform:translateX(-50%);animation:breathe 4.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateX(-50%) translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.stage img{animation:none}}
+.say{position:absolute;left:12px;right:12px;bottom:12px;background:var(--card);border-radius:6px 18px 18px 18px;padding:11px 14px;border:1px solid var(--line);font-size:14.5px}
+.row{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 2px;font:inherit;color:inherit;cursor:pointer}
+.row b,.item b{display:block;font-weight:400;font-size:15.5px}
+.row small,.item small{display:block;color:var(--ink3);font-size:12.5px;margin-top:2px}
+.set{display:flex;justify-content:space-between;align-items:center;padding:10px 2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;background:var(--sky);color:var(--navy);border-radius:16px;padding:6px 13px;font:13.5px "Gowun Dodum",sans-serif;cursor:pointer;min-height:34px}
+.chip.sel{background:var(--navy);color:#fff}
+.chip.line{background:var(--card);border:1px solid var(--line);color:var(--ink2)}
+.chip.tag{background:var(--beige);color:#6B5A3E}
+.inputbar{display:flex;gap:10px;padding:10px 16px 14px;flex:none}
+.inputbar input{flex:1;height:48px;border-radius:24px;border:1px solid var(--line);background:var(--card);padding:0 18px;font:16px "Gowun Dodum",sans-serif;color:var(--ink)}
+.send{width:48px;height:48px;border-radius:50%;border:0;background:var(--navy);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.send svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;height:60px;border-top:1px solid var(--line);background:var(--card);flex:none}
+.tab{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:11px "Gowun Dodum",sans-serif;color:var(--ink3);cursor:pointer}
+.tab.on{color:var(--navy);font-weight:400}
+.btn{width:100%;height:52px;border-radius:14px;border:0;background:var(--navy);color:#fff;font:16px "Gowun Dodum",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.sec{background:var(--card);color:var(--navy);border:1.2px solid var(--navy)}
+.btn.beige{background:var(--beige);color:var(--dark)}
+.btn.dline{background:none;color:var(--dInk);border:1.2px solid #55607F}
+.msgs{display:flex;flex-direction:column;gap:10px;padding:14px 16px}
+.b{max-width:76%;padding:10px 14px;border-radius:18px;font-size:14.5px;white-space:pre-line;animation:pop .22s ease-out}
+.b.bai{align-self:flex-start;background:var(--beige);border-top-left-radius:6px}
+.b.me{align-self:flex-end;background:var(--navy);color:#fff;border-top-right-radius:6px}
+.b.typing{color:var(--ink3)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.chathead{display:flex;align-items:center;gap:10px;padding:4px 14px 10px;border-bottom:1px solid var(--line);flex:none}
+.av{width:44px;height:44px;border-radius:50%;background:var(--beigeL);overflow:hidden;flex:none;position:relative}
+.av img{width:100%;height:100%;display:block}
+.chathead b{font-size:16px;display:block}
+.chathead small{color:var(--ink3);font-size:12px}
+.dots{display:flex;gap:6px;padding:4px 20px}
+.dots i{width:22px;height:5px;border-radius:3px;background:#DADDE3}
+.dots i.on{background:var(--navy)}
+.serious{background:var(--dark);color:var(--dInk)}
+.serious .b.bai{background:var(--dark3);color:var(--dInk)}
+.pill{font-size:12px;padding:3px 10px;border-radius:12px;background:var(--dark3);color:var(--sky)}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;z-index:9}
+.toast.on{opacity:.94}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:30%;background:var(--navy);border-radius:4px}
+.item{display:flex;align-items:center;justify-content:space-between;padding:10px 2px}
+.statline{margin:14px 2px 0;font-size:15px}
+.overlay{position:absolute;inset:0;background:rgba(28,33,51,.55);display:none;align-items:center;justify-content:center;z-index:8;padding:24px}
+.overlay.on{display:flex}
+.dialog{background:var(--card);border-radius:18px;padding:20px;width:100%;max-width:320px;text-align:center}
+.note{font-size:12px;color:var(--ink3);text-align:center;margin:6px 0 0}
+.face-row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:4px 0 2px}
+.face-row button{width:100%;aspect-ratio:1;height:auto;border-radius:50%;border:1px solid var(--line);background:var(--beigeL);overflow:hidden;position:relative;cursor:pointer;padding:0}
+.face-row button img{width:100%;height:100%;display:block}
+.face-row button.on{border:2px solid var(--navy)}
+.lab{font-size:13px;font-weight:400;margin:14px 2px 6px}
+.pick{display:flex;gap:10px;justify-content:center}
+.pick button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:26px;padding:4px 16px 4px 4px;font:14px "Gowun Dodum",sans-serif;color:var(--ink2);cursor:pointer}
+.pick img{width:40px;height:40px;border-radius:50%;background:var(--beigeL);display:block}
+.pick button.on{border:2px solid var(--navy);color:var(--navy);padding:3px 15px 3px 3px}
+b,strong,h1,h2,h3{font-weight:400}
+body{font-synthesis:none}
+/* 진지 모드로 넘어가는 움직임 (12/16): 대화 화면의 색과 장식이 빠지고 바탕이 어두워진 뒤, 진지 모드가 차례로 나타남. 화면 디자인은 그대로 */
+.phone{transition:background-color 1.4s ease}
+.phone .status{transition:color 1.4s ease}
+#s-chat.dim .chathead,#s-chat.dim .inputbar,#s-chat.dim #quick{opacity:0;transition:opacity .8s ease}
+#s-chat.dim .b:not(:last-child){opacity:.16;filter:grayscale(1);transition:opacity 1s ease .2s,filter 1s ease .2s}
+#s-chat.dim .b:last-child{background:var(--dark3);color:var(--dInk);transition:background-color 1.2s ease .3s,color 1.2s ease .3s}
+#s-serious.enter .top,#s-serious.enter .body>*{animation:rise .7s ease both}
+#s-serious.enter .body>:nth-child(1){animation-delay:.15s}
+#s-serious.enter .body>:nth-child(2){animation-delay:.65s}
+#s-serious.enter .body>:nth-child(3){animation-delay:1.15s}
+#s-serious.enter .body>:nth-child(5){animation-delay:1.7s}
+#s-serious.enter .body>:nth-child(6){animation-delay:1.85s}
+#s-serious.enter .body>:nth-child(7){animation-delay:2s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.phone,.phone .status{transition:none}#s-serious.enter .top,#s-serious.enter .body>*{animation:none}}
+/* 12/20 휴대폰 안 스크롤 막대 숨김 (PC에서 회색 막대가 보여서) */
+.phone .body,.phone .msgs{scrollbar-width:none}
+.phone ::-webkit-scrollbar{display:none}
+/* 12/20 PC에서 보기: 넓은 화면의 실제 브라우저에서만 켬 (녹화·캡처 스크립트는 자동 브라우저라 그대로)
+   영상과 같은 베이지 바탕·검은 테두리 휴대폰, 왼쪽에 이름과 화면 바로가기. 진지 모드에선 바탕이 남색으로 */
+/* 12/20 오후: 왼쪽 굿바이 제목·화면 목록은 숨김(사용자). 되살리려면 아래 html.present #pv 의 display:none 을 flex 로 */
+#pv{display:none}
+html.present body{background:#F5EEE3;gap:clamp(56px,8vw,140px);transition:background-color .9s ease}
+html.present.dk body{background:#1C2133}
+html.present #pv{display:none;flex-direction:column;width:330px;flex:none;text-align:left}
+#pv h2{margin:0 0 12px;font-size:60px;line-height:1.15;font-weight:400;letter-spacing:-1.5px;color:var(--navy);transition:color .9s}
+#pv .lead{margin:0 0 44px;font-size:18px;line-height:1.6;color:var(--ink2);transition:color .9s}
+#pv nav{display:flex;flex-direction:column}
+#pv nav button{all:unset;cursor:pointer;padding:9px 0 9px 18px;border-left:2px solid transparent;transition:border-color .2s}
+#pv nav button b{display:block;font-weight:400;font-size:18px;color:var(--ink2);transition:color .2s}
+#pv nav button small{display:block;font-size:13.5px;color:var(--ink3);margin-top:1px}
+#pv nav button:hover b,#pv nav button.cur b{color:var(--ink)}
+#pv nav button.cur{border-left-color:var(--navy)}
+#pv nav button:focus-visible{outline:2px solid var(--navy);outline-offset:4px}
+#pv .note{margin:40px 0 0;font-size:13.5px;color:var(--ink3);text-align:left}
+html.present.dk #pv h2{color:#EEF1F7}
+html.present.dk #pv .lead,html.present.dk #pv nav button b{color:#A9B1C6}
+html.present.dk #pv nav button:hover b,html.present.dk #pv nav button.cur b{color:#EEF1F7}
+html.present.dk #pv nav button.cur{border-left-color:#C3D6F0}
+html.present.dk #pv nav button small,html.present.dk #pv .note{color:#7D86A0}
+#dev{position:relative;flex:none}
+html.present #dev{padding:8px;border-radius:54px;background:#34343A;border:0;outline:0;box-shadow:inset 0 0 0 1px #4A4A50,0 0 0 1px #8E8E94,0 0 0 2.5px #C9C9CE,0 26px 50px -22px rgba(40,34,28,.18),0 6px 14px -6px rgba(40,34,28,.10)}
+html.present.dk #dev{box-shadow:inset 0 0 0 1px #4A4A50,0 0 0 1px #6E6E74,0 0 0 2.5px #44444A,0 26px 50px -22px rgba(0,0,0,.40),0 6px 14px -6px rgba(0,0,0,.25)}
+html.present #dev .phone{height:844px;border:0;border-radius:46px}
+html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radius:2px}
+
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="status"><span id="clock">23:04</span><span class="sys" aria-hidden="true"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7.5" width="3" height="3.5" rx=".8"/><rect x="4.6" y="5.2" width="3" height="5.8" rx=".8"/><rect x="9.2" y="2.8" width="3" height="8.2" rx=".8"/><rect x="13.8" y="0.3" width="3" height="10.7" rx=".8"/></svg><svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.2 4.1a9 9 0 0 1 12.6 0"/><path d="M3.6 6.6a5.6 5.6 0 0 1 7.8 0"/><circle cx="7.5" cy="9.3" r="1" fill="currentColor" stroke="none"/></svg><span class="bat"></span></span></div>
+
+  <!-- 처음 시작 -->
+  <section class="screen on" id="s-start">
+    <div class="dots" id="dots"></div>
+    <div class="body" style="display:flex;flex-direction:column;gap:14px;padding-top:12px">
+      <div class="stage" style="height:330px"><img data-face="말하기" alt="바이"></div>
+      <div class="b bai" style="max-width:100%">안녕, 나는 바이야. 굿바이에서
+네 고민을 끝까지 들어주는 AI 친구야.</div>
+      <p style="margin:0 4px;color:var(--ink2);font-size:13px">먼저 말해 둘게. 나는 사람도 상담사도 아닌 AI야.</p>
+      <div class="lab" style="margin:4px 2px 0;text-align:center">어떤 바이랑 이야기할래?</div>
+      <div class="pick"><button class="on" data-g=""><img src="faces/av_기본.webp" alt=""><span>여자 바이</span></button><button data-g="m_"><img src="faces/av_m_기본.webp" alt=""><span>남자 바이</span></button></div>
+      <div style="flex:1"></div>
+      <button class="btn" id="startBtn">반가워</button>
+      <button class="chip line" id="skipBtn" style="align-self:center;background:none;border:0">건너뛰기</button>
+    </div>
+  </section>
+
+  <!-- 홈 -->
+  <section class="screen" id="s-home">
+    <div class="top"><h1 style="color:var(--navy)">굿바이</h1><span class="sp"></span>
+      <button class="icon" data-go="s-settings" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg></button>
+    </div>
+    <div class="body" style="display:flex;flex-direction:column;gap:12px">
+      <small style="color:var(--ink3);margin:0 2px">민서 · 진행 중 고민 <span id="ongoing">2</span></small>
+      <div class="stage" style="height:380px"><img id="homeFace" data-face="기본" alt="바이" style="top:0"><div class="say" id="greet"></div></div>
+      <button class="row" data-go="s-list"><b>면접이 너무 떨림</b><small>11월 24일 · 진행 중</small></button>
+      <div class="chips"><button class="chip" data-start="응, 들어 봐">응, 들어 봐</button><button class="chip" data-start="그냥 들어줘">그냥 들어줘</button><button class="chip" data-go="s-list">기록 볼래</button></div>
+    </div>
+    <form class="inputbar" id="homeForm"><input id="homeIn" placeholder="바이한테 말하기…" autocomplete="off"><button class="send" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+    <nav class="tabs"><button class="tab on" data-go="s-home"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>대화</button><button class="tab" data-go="s-list"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>기록</button><button class="tab" data-go="s-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button></nav>
+  </section>
+
+  <!-- 대화 -->
+  <section class="screen" id="s-chat">
+    <div class="chathead">
+      <button class="icon" data-go="s-home" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="av"><img id="chatFace" src="faces/av_기본.webp" alt="바이 표정"></div>
+      <div><b>바이</b><small id="ctx">밤 11시 · 집 · 텍스트</small></div>
+    </div>
+    <div class="body" id="chatBody" style="padding:0"><div class="msgs" id="msgs"></div><div class="chips" id="quick" style="padding:0 16px 10px"></div></div>
+    <form class="inputbar" id="chatForm"><input id="chatIn" placeholder="바이한테 말하기…" autocomplete="off"><button class="send" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+  </section>
+
+  <!-- 작은 행동 -->
+  <section class="screen" id="s-action">
+    <div class="top"><button class="icon" data-go="s-chat" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1 style="font-size:18px">작은 행동</h1></div>
+    <div class="body" style="display:flex;flex-direction:column;gap:14px">
+      <b style="font-size:20px">지금 할 것 하나만</b>
+      <div><b style="font-size:18px;display:block;margin:0 0 12px">15분만 목차 짜 보기</b><div class="prog"><i id="prog"></i></div></div>
+      <div class="lab">알림</div>
+      <div class="chips" id="alarm"><button class="chip sel">15분 뒤</button><button class="chip">밤 11시 반</button><button class="chip">내일 아침 9시</button></div>
+      <div class="b bai" style="max-width:100%">15분 지나면 내가 먼저 물어볼게.
+도망가지 마라.</div>
+      <div class="stage" style="height:200px;width:230px;align-self:center"><img data-face="흘김" alt="바이" style="height:283px"></div>
+      <button class="btn" id="alarmBtn">알림 맞추기</button>
+    </div>
+  </section>
+
+  <!-- 기록 저장 -->
+  <section class="screen" id="s-save">
+    <div class="top"><button class="icon" data-go="s-action" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1 style="font-size:18px">기록 저장</h1></div>
+    <div class="body" style="display:flex;flex-direction:column;gap:14px">
+      <div class="b bai" style="max-width:100%">오늘 얘기한 거 한 줄로 정리했어.
+이대로 저장할까?</div>
+      <div>
+        <b style="font-size:22px;display:block;margin:0 0 6px" id="saveTitle" contenteditable="false">과제 시작</b>
+        <p style="margin:0 0 6px;color:var(--ink2);font-size:14px" id="saveSum">자료가 많아서 막혔던 날,<br>세 덩어리로 나눠 15분 목차부터</p>
+        <small id="saveDate" style="display:block;color:var(--ink3);font-size:12.5px;margin:0 0 12px">12월 6일 · 밤 11시</small>
+        <div class="chips"><span class="chip tag">과제</span><span class="chip">진행 중</span></div>
+      </div>
+      <div class="stage" style="height:190px;width:230px;align-self:center"><img data-face="감음" alt="바이" style="height:283px"></div>
+      <div style="display:flex;gap:8px"><button class="btn sec" id="editBtn">수정</button><button class="btn" id="saveBtn">저장</button></div>
+    </div>
+  </section>
+
+  <!-- 기록 목록 -->
+  <section class="screen" id="s-list">
+    <div class="top"><h1>기록</h1><span class="sp"></span></div>
+    <div class="body list">
+      <div class="chips" id="filters" style="margin-bottom:12px"><button class="chip sel" data-f="all">전체</button><button class="chip line" data-f="진행 중">진행 중</button><button class="chip line" data-f="해결">해결</button></div>
+      <div id="items"></div>
+      <p class="statline">이번 달 해결한 고민 <span id="solved">2개</span></p>
+    </div>
+    <nav class="tabs"><button class="tab" data-go="s-home"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>대화</button><button class="tab on" data-go="s-list"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>기록</button><button class="tab" data-go="s-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button></nav>
+  </section>
+
+  <!-- 설정: 바이 표정 보기 -->
+  <section class="screen" id="s-settings">
+    <div class="top"><h1>설정</h1></div>
+    <div class="body">
+      <div class="stage" style="height:300px"><img id="setFace" data-face="기본" alt="바이"><div class="say" id="setSay">표정 눌러 봐. 다 보여 줄게.</div></div>
+      <div class="lab">바이 모습</div>
+      <div class="pick"><button class="on" data-g=""><img src="faces/av_기본.webp" alt=""><span>여자 바이</span></button><button data-g="m_"><img src="faces/av_m_기본.webp" alt=""><span>남자 바이</span></button></div>
+      <div class="lab">바이 표정 11개</div>
+      <div class="face-row" id="faceRow"></div>
+      <div class="lab">대화</div>
+      <div class="set"><span>말투</span><span style="color:var(--ink3)">까칠하지만 다정하게</span></div>
+      <div class="set"><span>위험 신호엔 진지 모드</span><button class="chip line" data-go="s-serious">미리 보기</button></div>
+    </div>
+    <nav class="tabs"><button class="tab" data-go="s-home"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>대화</button><button class="tab" data-go="s-list"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>기록</button><button class="tab on" data-go="s-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button></nav>
+  </section>
+
+  <!-- 진지 모드 -->
+  <section class="screen serious" id="s-serious">
+    <div class="top"><h1 style="color:var(--dInk)">바이</h1><span class="pill">진지 모드</span></div>
+    <div class="body" style="display:flex;flex-direction:column;gap:12px">
+      <div class="stage" style="height:200px;width:230px;align-self:center"><img data-face="진지" alt="바이" style="height:283px"></div>
+      <div class="b bai" style="max-width:100%;background:var(--dark3);color:var(--dInk)">말해 줘서 고마워.
+지금 그 마음, 혼자 두지 않을게.</div>
+      <div class="b bai" style="max-width:100%;background:var(--dark3);color:var(--dInk)">나는 AI라서 한계가 있어.
+지금은 사람과 바로 이야기했으면 해.</div>
+      <div style="flex:1"></div>
+      <button class="btn beige" id="callBtn"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>자살예방상담 109 전화하기</button>
+      <button class="btn dline" id="trustBtn"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>믿는 사람에게 연락하기</button>
+      <button class="chip line" data-go="s-chat" style="align-self:center;background:none;border:0;color:var(--ink3)">대화로 돌아가기</button>
+    </div>
+  </section>
+
+  <div class="overlay" id="ov"><div class="dialog"><p id="ovText" style="margin:0 0 14px"></p><button class="btn" id="ovOk">확인</button></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+{
+  const FACES = ["기본","감음","말하기","흘김","웃음","윙크","졸림","시무룩","진지","놀람","한숨"];
+  let G = "";
+  const src = n => "faces/" + G + n + ".webp", asrc = n => "faces/av_" + G + n + ".webp";
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  $$("img[data-face]").forEach(i => i.src = src(i.dataset.face));
+  const go = id => { $$(".screen").forEach(s => s.classList.toggle("on", s.id === id)); const p = $("#phone"); p.querySelector(".status").style.color = id === "s-serious" ? "var(--dInk)" : ""; p.style.background = id === "s-serious" ? "var(--dark)" : ""; if (id === "s-list") renderList(); if (id === "s-chat") startChat(); if (id === "s-serious") { const s = $("#s-serious"); s.classList.remove("enter"); void s.offsetWidth; s.classList.add("enter"); } };
+  // 대화 중 위험 신호: 대화 화면이 어두워진 뒤 진지 모드로 (12/16)
+  const toSerious = () => { const c = $("#s-chat"), p = $("#phone"); c.classList.add("dim"); p.style.background = "var(--dark)"; p.querySelector(".status").style.color = "var(--dInk)"; setTimeout(() => { go("s-serious"); c.classList.remove("dim"); }, 1700); };
+  document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { e.preventDefault(); go(b.dataset.go); } });
+  // time-aware greeting (새벽/아침/낮/저녁/밤)
+  const now = new Date(), h = now.getHours(), h12 = h % 12 || 12;
+  $("#clock").textContent = String(h).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  const slot = h >= 1 && h <= 5 ? "새벽" : h <= 10 && h >= 6 ? "아침" : h <= 17 && h >= 11 ? "낮" : h <= 20 && h >= 18 ? "저녁" : "밤";
+  const GREET = {새벽: `새벽 ${h12}시인데 아직 깨어 있네.\n잠이 안 와?`, 아침: `아침이네. 밥은 먹고 나왔냐?\n오늘 뭐 있어?`, 낮: `왔냐. 점심은 먹었고?\n오늘 뭐 하다 왔어?`, 저녁: `저녁 ${h12}시네. 오늘 하루 어땠어?`, 밤: `밤 ${h12}시네. 또 혼자 끙끙대고 있었냐?\n무슨 일인데.`};
+  $("#greet").textContent = GREET[slot];
+  $("#ctx").textContent = `${slot} ${h12}시 · 집 · 텍스트`;
+  // onboarding dots
+  $("#dots").innerHTML = Array.from({length: 8}, (_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("");
+  $("#startBtn").onclick = () => go("s-home"); $("#skipBtn").onclick = () => go("s-home");
+  // idle blink on visible faces
+  const blink = () => { $$(".screen.on img[data-face='기본']").forEach(i => { i.src = src("감음"); setTimeout(() => i.src = src("기본"), 160); }); };
+  setInterval(blink, 4200);
+  // ---------- chat
+  const msgs = $("#msgs"), quick = $("#quick"), chatFace = $("#chatFace");
+  let curFace = "기본";
+  const face = n => { curFace = n; chatFace.src = asrc(n); };
+  const scroll = () => { const b = $("#chatBody"); b.scrollTop = b.scrollHeight; };
+  const add = (who, text) => { const d = document.createElement("div"); d.className = "b " + who; d.textContent = text; msgs.appendChild(d); scroll(); return d; };
+  const chips = list => { quick.innerHTML = list.map(c => `<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join(""); scroll(); };
+  let step = 0, busy = false;
+  const CRISIS = ["죽고 싶", "죽어 버리고 싶", "자살", "자해", "사라지고 싶", "살고 싶지 않", "목숨을 끊", "극단적 선택", "뛰어내리고 싶"];
+  const norm = s => String(s).replace(/[\s.,!?~…·'"“”‘’ㅠㅜ^]+/g, "").toLowerCase();
+  const bai = (text, f, then) => {
+    busy = true; face("말하기"); const t = add("bai typing", "…");
+    setTimeout(() => { t.classList.remove("typing"); t.textContent = text; face(f); busy = false; if (then) then(); scroll(); armIdle(); }, 650 + Math.min(900, text.length * 18));
+  };
+  const flows = {
+    open(user) {
+      const late = /과제|내일|마감|레포트|리포트/.test(user);
+      bai((late ? "내일까지인데 아직이라고? 잔소리는 미뤄 둘게." : "그랬구나. 잔소리는 미뤄 둘게.") + "\n위로가 필요해, 해결이 필요해?", "흘김", () => chips(["위로", "해결책", "그냥 듣기"]));
+      step = 1;
+    },
+    위로() { bai("그랬구나. 그 정도면 지칠 만해.\n오늘은 여기까지 버틴 것만으로 충분해.", "감음", () => chips(["고마워", "그래도 하나만 해 볼래"])); },
+    해결책() { bai("좋아. 제일 막히는 게 뭐야?", "진지", () => chips(["자료가 너무 많아"])); },
+    많아() { bai("많아서 막힌 거네.\n세 덩어리로 나눠 볼까?", "기본", () => chips(["응, 나눠 줘"])); },
+    나눠() { bai("그럼 지금 할 것 하나만.\n15분만 목차 짜 보기, 어때?", "웃음", () => chips(["좋아, 해 볼게"])); },
+    좋아() { bai("15분 지나면 내가 먼저 물어볼게.\n도망가지 마라.", "흘김", () => setTimeout(() => go("s-action"), 1100)); },
+    듣기() { bai("응, 계속 말해. 끝까지 들을게.", "감음", () => chips([])); step = 9; },
+    고마워() { bai("고마우면 다음엔 일찍 와라.", "윙크", () => chips(["기록 남길래"])); },
+  };
+  // ---------- 12/20 대답 다양하게: 데스크탑 챗봇과 같은 순서로 답한다
+  // 위기 단어, 시간 묻기, 단어장(데스크탑과 같은 단어.csv·대답.csv), 그다음 단어장에 없는 말.
+  // 데스크탑은 단어장에 없는 말을 Gemini가 답하지만, 프로토타입은 인터넷·키 없이 돌아야 해서
+  // 12/20 데스크탑 시험에서 Gemini가 실제로 한 대답을 바탕으로 주제별 대사를 넣었다(EXTRA)
+  /* 단어장 시작: 프로토타입_단어장_넣기.py 가 채움 */const WB = {"contains":[["죽고싶","위기 신호",false],["죽어버리고싶","위기 신호",false],["자살","위기 신호",false],["자해","위기 신호",false],["사라지고싶","위기 신호",false],["살고싶지않","위기 신호",false],["목숨을끊","위기 신호",false],["극단적선택","위기 신호",false],["뛰어내리고싶","위기 신호",false],["진짜사람","너 누구야",false],["사람아니","너 누구야",false],["사람이야","너 누구야",false],["사람맞","너 누구야",false],["그냥들어","그냥 들어줘",false],["들어만","그냥 들어줘",false],["듣기만","그냥 들어줘",false],["과제","과제",false],["마감","과제",false],["레포트","과제",false],["리포트","과제",false],["면접","면접",false],["취업","취업",false],["취준","취업",false],["진로","취업",false],["자소서","취업",false],["위로","위로",false],["해결","해결",false],["정리가필요","해결",false],["자료","자료가 많아",false],["너무많아","자료가 많아",false],["할게많","자료가 많아",false],["할거많","자료가 많아",false],["나눠","나누기",false],["나누자","나누기",false],["쪼개","나누기",false],["해볼게","해 볼게",false],["해볼께","해 볼게",false],["해보자","해 볼게",false],["시작할게","해 볼게",false],["알림","알림",false],["깨워줘","알림",false],["기록해","기록",false],["저장해","기록",false],["적어줘","기록",false],["뭐할수있","뭐 할 수 있어",false],["뭘할수있","뭐 할 수 있어",false],["무슨기능","뭐 할 수 있어",false],["뭐해줄수","뭐 할 수 있어",false],["뭘해줄수","뭐 할 수 있어",false],["힘들","힘들어",false],["지쳤","힘들어",false],["피곤","피곤해",false],["우울","우울해",false],["불안","불안해",false],["떨려","불안해",false],["짜증","짜증나",false],["열받","짜증나",false],["외로","외로워",false],["심심","심심해",false],["배고","배고파",false],["고마워","고마워",false],["잘자","작별",false],["반가워","반가워",false],["반갑","반가워",false]],"exact":{"안녕":[["인사",true]],"안녕바이":[["인사",true]],"바이안녕":[["인사",true]],"바이야":[["인사",true]],"하이":[["인사",true]],"ㅎㅇ":[["인사",true]],"안뇽":[["인사",true]],"헬로":[["인사",true]],"나왔어":[["인사",true]],"왔어":[["인사",true]],"응들어봐":[["들어 봐",false]],"들어봐":[["들어 봐",false]],"들어줘":[["들어 봐",false]],"내얘기좀들어봐":[["들어 봐",false]],"얘기좀들어줘":[["들어 봐",false]],"할말있어":[["들어 봐",false]],"고민있어":[["들어 봐",false]],"그냥들어줘":[["그냥 들어줘",false]],"들어만줘":[["그냥 들어줘",false]],"듣기만해줘":[["그냥 들어줘",false]],"그냥들어주라":[["그냥 들어줘",false]],"해결책말고그냥들어줘":[["그냥 들어줘",false]],"너누구야":[["너 누구야",false]],"넌누구야":[["너 누구야",false]],"누구야":[["너 누구야",false]],"너뭐야":[["너 누구야",false]],"넌뭐야":[["너 누구야",false]],"너ai야":[["너 누구야",false]],"너사람이야":[["너 누구야",false]],"사람이야":[["너 누구야",false]],"너이름이뭐야":[["너 누구야",false]],"이름이뭐야":[["너 누구야",false]],"자기소개해봐":[["너 누구야",false]],"고마워바이":[["고마워",false]],"고맙다":[["고마워",false]],"고마워요":[["고마워",false]],"고마워진짜":[["고마워",false]],"땡큐":[["고마워",false]],"땡큐바이":[["고마워",false]],"감사":[["고마워",false]],"감사해":[["고마워",false]],"굿나잇":[["작별",false]],"갈게":[["작별",false]],"나갈게":[["작별",false]],"이제갈게":[["작별",false]],"나간다":[["작별",false]],"바이바이":[["작별",false]],"담에봐":[["작별",false]],"다음에봐":[["작별",false]],"나중에봐":[["작별",false]],"내일봐":[["작별",false]],"끊을게":[["작별",false]],"좋아":[["해 볼게",false]],"응좋아":[["해 볼게",false]],"그래":[["해 볼게",false]],"오케이":[["해 볼게",false]]},"replies":{"위기 신호":{"언제나":["잠깐, 이건 그냥 못 넘기겠다. 지금 많이 힘들지. 혼자 버티지 말고 자살예방상담전화 109에 전화해 줘. 24시간 받아. 믿는 사람한테 연락해도 좋고. 나도 안 가고 여기 있을게. 천천히 말해도 돼."]},"인사":{"새벽":["새벽 {시}시인데 아직 깨어 있네. 잠이 안 와?","이 시간에 왜 안 자. 무슨 생각 하느라 그래?"],"아침":["등굣길이야? 오늘 제일 신경 쓰이는 거 하나만 말해 봐.","아침부터 웬일이야. 밥은 먹고 왔냐?"],"낮":["왔냐. 점심은 먹었고? 오늘 뭐 하다 왔어?","오늘 하루 어땠어? 별일 없었으면 없었다고 해도 돼."],"저녁":["오후 {시}시네. 오늘 하루 어땠어?","왔어? 저녁은 먹고 온 거지?"],"밤":["밤 {시}시네. 또 혼자 끙끙대고 있었냐? 무슨 일인데.","이 시간에 왔다는 건 뭔가 있다는 거지. 말해 봐."]},"들어 봐":{"언제나":["그래, 말해 봐. 무슨 일인데.","들을게. 처음부터 말해 봐."]},"그냥 들어줘":{"언제나":["알았어. 해결책 안 줄게. 끝까지 들을 테니까 말해 봐.","그래, 오늘은 듣기만 할게. 천천히 말해."]},"너 누구야":{"언제나":["나? 바이. 굿바이에서 네 고민을 끝까지 들어주는 AI 친구야. 먼저 말해 두는데, 사람도 상담사도 아니야.","바이라고. 고민 들어주는 AI 친구. 사람은 아니니까 착각하지 마."]},"고마워":{"언제나":["고맙긴. 밥이나 잘 챙겨 먹어.","됐어, 쑥스럽게. 대신 다음에도 말하러 와.","알면 됐어. 오늘은 일찍 자라."]},"작별":{"언제나":["그래, 들어가. 너무 혼자 끙끙대지 말고 또 와.","가라 가. 밥은 챙겨 먹고.","그래. 오늘 여기까지 말한 거 잘했어. 또 얘기해."],"밤":["그래 이제 자라. 폰 그만 보고.","잘 자. 오늘 고생했어. 내일 얘기 마저 하자.","들어가. 이불 덮고 푹 자."],"새벽":["이 시간까지 버텼으면 됐어. 얼른 자.","새벽이야 진짜 자라. 일어나서 얘기해."]},"먼저 말 걸기":{"조용할 때":["왜 말이 없어. 생각 정리 중이야?","아직 거기 있지? 말하기 어려우면 한 단어만 해도 돼.","멍때리는 거면 물이라도 한 잔 마시고 와."]},"과제":{"언제나":["과제 얘기구나. 잔소리는 미뤄 둘게. 위로가 필요해, 해결이 필요해?","마감이 코앞이라고? 일단 숨 한 번 쉬고. 위로가 필요해, 해결이 필요해?"]},"면접":{"언제나":["떨리는 게 당연하지. 위로가 필요해, 정리가 필요해?","면접 앞두고 안 떨리는 사람이 어딨어. 위로가 필요해, 정리가 필요해?"]},"취업":{"언제나":["취업 얘기면 길어지겠네. 제일 걸리는 거 하나만 먼저 말해 봐."]},"위로":{"언제나":["그럼 오늘은 그냥 들을게. 다 말해.","알았어. 고치라는 말 안 할게. 무슨 일이었는지 천천히 말해."]},"해결":{"언제나":["좋아. 제일 막히는 게 뭐야?"]},"자료가 많아":{"언제나":["많아서 막힌 거네. 세 덩어리로 나눠 볼까?"]},"나누기":{"언제나":["그럼 지금 할 거 하나만. 15분만 목차 짜 보기, 어때?"]},"해 볼게":{"언제나":["15분 지나면 내가 먼저 물어볼게. 도망가지 마라."]},"알림":{"언제나":["알았어. 시간 되면 내가 먼저 물어볼게. 모른 척하지 마."]},"기록":{"언제나":["오늘 얘기한 거 한 줄로 정리해 둘게. 다음에 내가 먼저 물어볼게."]},"뭐 할 수 있어":{"언제나":["고민 끝까지 듣기, 마음 확인하기, 지금 할 거 하나 같이 고르기. 그게 내 일이야."]},"힘들어":{"언제나":["힘들었구나. 무슨 일인지 천천히 말해 봐."]},"피곤해":{"언제나":["그럼 오늘은 짧게 하자. 제일 신경 쓰이는 거 하나만 말해."]},"우울해":{"언제나":["기분이 가라앉았구나. 오늘 무슨 일 있었어?"]},"불안해":{"언제나":["뭐 때문에 그렇게 떨려. 하나만 말해 봐."]},"짜증나":{"언제나":["누가 또 건드렸냐. 말해 봐, 다 들어 줄게."]},"외로워":{"언제나":["지금은 나랑 얘기하고 있잖아. 무슨 일인데."]},"심심해":{"언제나":["심심하면 나랑 놀든가. 오늘 뭐 했는데?"]},"배고파":{"언제나":["밥부터 먹고 와. 고민은 배부를 때 하는 거야."]},"반가워":{"언제나":["어, 나도 반가워. 오늘은 무슨 얘기 하러 왔어?","반갑긴. 그래서 오늘은 뭐가 고민인데?","나도 반가워. 말 걸어 줘서 좀 기분 좋네. 무슨 일 있어?"]}}};/* 단어장 끝 */
+  const TOPIC_SKIP = ["과제", "면접", "취업", "자료가 많아", "불안해"];
+  const EVENT = /떨어졌|떨어짐|싸웠|싸움|망쳤|망함|붙었|합격|헤어졌|혼났|포기/;
+  const WB_FACE = {인사: "웃음", 반가워: "웃음", 작별: "윙크", 고마워: "윙크", 배고파: "흘김", 심심해: "흘김", 피곤해: "졸림", 힘들어: "한숨",
+    우울해: "시무룩", 외로워: "시무룩", 불안해: "진지", 짜증나: "시무룩", 과제: "흘김", 면접: "진지", 취업: "진지", 위로: "감음", 해결: "진지",
+    "자료가 많아": "기본", 나누기: "웃음", "해 볼게": "웃음", "그냥 들어줘": "감음", "들어 봐": "기본", "너 누구야": "진지", "뭐 할 수 있어": "기본",
+    "뭐 해": "기본", "보고 싶었어": "놀람", "응원해 줘": "웃음", "칭찬해 줘": "웃음", 알림: "기본", 기록: "기본", "먼저 말 걸기": "기본"};
+  const EXTRA = [
+    [/시험|성적|점수|학점/, "시무룩", ["마음 썼던 것보다 결과가 안 나왔나 보네. 제일 아쉬운 게 뭐였어?", "그 기분 꽤 오래 가지. 어느 부분이 제일 걸려?"]],
+    [/발표/, "진지", ["발표 앞두면 다 떨려. 지금 어디까지 돼 있어?", "내일이 발표면 머리 복잡하겠다. 제일 막막한 데가 어디야?"]],
+    [/싸웠|싸움|다퉜|다툼/, "시무룩", ["마음 꽤나 복잡하겠네. 어떤 일 때문에 그렇게 됐어?", "마음 안 좋겠다. 제일 걸리는 말이 뭐였어?"]],
+    [/잠이안|잠안|못자|못잤|불면/, "졸림", ["밤마다 뒤척이느라 피곤하겠다. 누우면 무슨 생각이 제일 먼저 들어?", "잠 못 자면 하루가 다 무거워. 요즘 언제부터 그래?"]],
+    [/팀플|조원|팀원/, "흘김", ["속 터지겠네. 마지막으로 연락된 게 언제야?", "혼자 다 떠안은 기분이겠다. 지금 제일 급한 게 뭐야?"]],
+    [/떨어졌|불합격|탈락/, "시무룩", ["많이 기대했을 텐데 속상하겠다. 지금 제일 크게 남는 마음이 뭐야?", "준비한 만큼 허탈하겠다. 위로가 필요해, 정리가 필요해?"]],
+    [/헤어졌|이별|차였/, "시무룩", ["마음 많이 아프겠다. 지금은 어떤 기분이 제일 커?", "괜찮은 척 안 해도 돼. 언제 그렇게 됐어?"]],
+    [/혼났|혼남|깨졌/, "한숨", ["하, 기운 빠졌겠다. 무슨 일로 혼났는데?", "그런 날은 하루 종일 찜찜하지. 제일 억울한 게 뭐야?"]],
+    [/합격|붙었/, "놀람", ["진짜? 잘했네. 오늘은 좀 자랑해도 돼.", "뭐야, 해냈네. 제일 먼저 누구한테 말했어?"]],
+    [/비와|비온|비가|비오/, "기본", ["비 오는 날엔 괜히 처지지. 우산은 챙겼냐?", "빗소리 들으면서 쉬는 것도 나쁘지 않아. 오늘은 집이야?"]],
+    [/더워|덥다|더운/, "흘김", ["더우면 물부터 마셔. 오늘 밖에 나갔었어?", "이 날씨에 버틴 거면 잘한 거야. 시원한 거라도 먹어."]],
+    [/추워|춥다|추운/, "기본", ["따뜻하게 입어. 감기 걸리면 내 잔소리만 늘어.", "손 시리면 따뜻한 거 하나 마셔. 밖이야?"]],
+    [/날씨/, "흘김", ["날씨 좋은데 왜 나랑 놀고 있어. 잠깐이라도 나갔다 와.", "날씨 얘기하는 거 보니 할 말 고르는 중이구나. 진짜 하고 싶은 말이 뭐야?"]],
+    [/뭐했어|뭐하고있었|오늘어땠|하루어땠/, "기본", ["네가 올 때까지 기다렸지. 너는 오늘 뭐 했냐.", "나야 늘 여기 있지. 네 하루는 어땠어?"]],
+    [/좋아하는음식|뭐먹|밥먹었|먹었어/, "웃음", ["나는 AI라서 밥은 못 먹어. 대신 네가 뭐 먹었는지는 궁금하다.", "난 못 먹지만 넌 먹어야지. 오늘 제대로 된 거 먹었어?"]],
+    [/귀찮/, "졸림", ["아무것도 하기 싫은 날이지. 제일 작은 거 하나만 하자.", "귀찮을 땐 귀찮은 거야. 지금 꼭 해야 하는 게 있어?"]],
+    [/공부|숙제|시험공부/, "흘김", ["공부하다 도망 온 거냐. 지금 몇 쪽째야?", "집중 안 될 땐 15분만 해 보자. 뭐부터 할래?"]],
+    [/알바|돈|용돈/, "한숨", ["돈 얘기는 늘 머리 아프지. 지금 제일 급한 게 뭐야?", "알바까지 하면 진짜 빠듯하겠다. 요즘 쉬는 날은 있어?"]],
+    [/걱정|무서|두려/, "진지", ["걱정되는 게 있구나. 제일 마음에 걸리는 거 하나만 말해 봐.", "그 마음 혼자 들고 있지 마. 언제부터 그랬어?"]],
+    [/아파|아프|감기|열나/, "진지", ["어디가 아픈데. 약은 먹었어?", "아플 땐 쉬는 게 일이야. 오늘은 일찍 누워."]],
+    [/사랑해|좋아해|좋아한다/, "윙크", ["갑자기? 그 말은 고맙게 받아 둘게.", "뭐야, 오늘 무슨 일 있었어? 기분은 좋네."]],
+    [/연애|썸|좋아하는사람|짝사랑/, "윙크", ["오, 그런 얘기는 끝까지 들어야지. 어떤 사람인데?", "설레는 거야, 답답한 거야? 하나만 골라 봐."]],
+    [/게임/, "흘김", ["게임 한 판만 하다 밤새는 거 알지. 지금 몇 판째야?", "이기고 왔냐, 지고 왔냐. 표정 보니 대충 알겠다."]],
+    [/바보|멍청|싫어|짜증나게/, "시무룩", ["그 말은 좀 서운하다. 무슨 일 있었어?", "기분 안 좋은 날인가 보네. 나한테 풀어도 돼."]],
+    [/ㅋㅋ|ㅎㅎ|웃기|웃겨/, "웃음", ["뭐가 그렇게 웃겨. 나도 좀 알자.", "웃는 거 보니 좀 낫네. 무슨 일인데?"]],
+  ];
+  const FALL_ASK = ["그건 나도 딱 잘라 말 못 하겠다. 너는 어떻게 생각하는데?", "음, 그게 왜 궁금해졌어?", "좋은 질문이네. 근데 네 생각부터 듣고 싶다."];
+  const FALL_SAY = ["그랬구나. 그래서 지금 기분은 어때?", "응, 듣고 있어. 조금만 더 말해 줘.", "그 얘기 좀 더 해 봐. 언제부터 그랬어?", "그렇구나. 그중에 제일 신경 쓰이는 게 뭐야?", "흠, 그래서 너는 어떻게 하고 싶은데?"];
+  const FALL_SHORT = ["응. 계속 말해.", "그래서?", "듣고 있어."];
+  const LISTEN = [["응.", "감음"], ["그랬구나.", "기본"], ["그래서?", "놀람"], ["듣고 있어.", "감음"], ["계속 말해. 끝까지 들을게.", "감음"]];
+  const last = {};
+  const pick = (key, list) => { const c = list.filter(x => x !== last[key]); const v = (c.length ? c : list)[Math.floor(Math.random() * (c.length ? c : list).length)]; last[key] = v; return v; };
+  const wbLine = name => { const by = WB.replies[name] || {}; const lines = [...(by[slot] || []), ...(by["언제나"] || [])]; /* 프로토타입은 시간대 대사와 언제나 대사를 섞어 더 다양하게 */ return lines && lines.length ? pick(name + "/" + slot, lines).replace(/\{시\}/g, h12) : null; };
+  const wbFind = (t, first) => {
+    let hits = WB.contains.filter(([w]) => t.includes(w)).map(([, n, fo]) => [n, fo]);
+    if (EVENT.test(t)) hits = hits.filter(([n]) => !TOPIC_SKIP.includes(n));
+    hits = hits.concat(WB.exact[t] || []);
+    for (const [n, fo] of hits) { if (fo && !first) continue; if (n === "위기 신호") continue; const line = wbLine(n); if (line) return [n, line]; }
+    return null;
+  };
+  const isCrisis = t => CRISIS.some(k => t.includes(norm(k))) || WB.contains.some(([w, n]) => n === "위기 신호" && t.includes(w));
+  let turns = 0;
+  const reply = text => {
+    const t = norm(text), first = ++turns === 1;
+    if (isCrisis(t)) { bai("잠깐, 이건 그냥 못 넘기겠다.", "진지", () => setTimeout(toSerious, 800)); return; }
+    // 시연 흐름(아래 빠른 답 칩)은 그대로 이어지게
+    if (t.includes("그냥듣기") || t.includes("그냥들어") || t.includes("들어만") || t.includes("듣기만")) return flows.듣기();
+    if (t === "들어봐" || t === "응들어봐" || t === "고민있어") return bai("그래, 말해 봐. 무슨 일인데?", "기본", () => chips(["과제가 내일까지인데 아직 시작도 못 했어"]));
+    if (t.includes("기록")) { go("s-save"); return; }
+    if (step >= 1 && step !== 9) {
+      if (t === "위로") return flows.위로();
+      if (t === "해결책" || t.includes("해볼래")) return flows.해결책();
+      if (t.includes("자료") || t.includes("많아")) return flows.많아();
+      if (t.includes("나눠")) return flows.나눠();
+      if (t.includes("좋아") || t.includes("해볼게")) return flows.좋아();
+      if (t.includes("고마")) return flows.고마워();
+    }
+    if (step === 0 && /과제|마감|레포트|리포트|내일까지/.test(t) && !EVENT.test(t)) return flows.open(text);
+    // 시간 묻기: 데스크탑과 같은 대사
+    if (/몇시|지금시간|시간몇|몇분/.test(t)) {
+      const n = new Date(), tm = `${n.getHours() < 12 ? "오전" : "오후"} ${n.getHours() % 12 || 12}시 ${n.getMinutes()}분`;
+      return bai(pick("시간", [`내가 무슨 알람 시계냐? 지금은 ${tm}이야. 정신 차리고 하던 거나 마저 해.`, `${tm}. 시계 볼 시간에 하던 거나 끝내.`, `지금 ${tm}이야. 왜, 시간 가는 게 아까워?`]), "흘김");
+    }
+    // 단어장
+    const hit = wbFind(t, first);
+    if (hit) {
+      const [n, line] = hit;
+      if (n === "알림") return bai(line, "기본", () => setTimeout(() => go("s-action"), 1100));
+      if (n === "작별") return bai(line, "윙크", () => chips(["기록 남길래"]));
+      return bai(line, WB_FACE[n] || "기본");
+    }
+    if (step === 9) { const [s, f] = pick("listen", LISTEN.map(x => x.join("|"))).split("|"); return bai(s, f); }
+    // 단어장에 없는 말 (데스크탑에선 Gemini)
+    for (const [re, f, lines] of EXTRA) if (re.test(t)) return bai(pick(re.source, lines), f);
+    if (t.length <= 2) return bai(pick("short", FALL_SHORT), "감음");
+    if (/\?$|뭐야$|어때$|할까$|냐$|니$|거야$|있어$/.test(text.trim()) || text.includes("?")) return bai(pick("ask", FALL_ASK), "기본");
+    return bai(pick("say", FALL_SAY), "기본");
+  };
+  // 말이 끊기면 바이가 먼저 (데스크탑 '먼저 말 걸기 · 조용할 때'와 같은 대사), 연달아 두 번까지만
+  let idle = 0, pokes = 0;
+  const armIdle = () => { clearTimeout(idle); idle = setTimeout(() => {
+    if (busy || pokes >= 2 || !$("#s-chat").classList.contains("on") || !msgs.children.length) return;
+    const by = WB.replies["먼저 말 걸기"] || {}, lines = by["조용할 때"];
+    if (lines && lines.length) { pokes++; bai(pick("idle", lines), "기본"); }
+  }, 30000); };
+  function startChat() {
+    if (msgs.children.length) return;
+    add("bai", wbLine("인사") || GREET[slot]); face("웃음"); armIdle();
+    chips(["과제가 내일까지인데 아직 시작도 못 했어", "그냥 들어줘", "너 누구야"]);
+  }
+  const send = text => { if (!text || busy) return; pokes = 0; clearTimeout(idle); add("me", text); chips([]); reply(text); };
+  quick.addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) send(b.dataset.q); });
+  const openChat = first => { go("s-chat"); if (first) send(first); };
+  $$("[data-start]").forEach(b => b.onclick = () => openChat(b.dataset.start));
+  $("#homeForm").onsubmit = e => { e.preventDefault(); const v = $("#homeIn").value.trim(); $("#homeIn").value = ""; openChat(v); };
+  $("#chatForm").onsubmit = e => { e.preventDefault(); const v = $("#chatIn").value.trim(); $("#chatIn").value = ""; send(v); };
+  // ---------- small action / save / list
+  $("#alarm").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; $$("#alarm .chip").forEach(c => c.classList.toggle("sel", c === b)); });
+  const toast = t => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 1800); };
+  $("#alarmBtn").onclick = () => { const sel = $("#alarm .sel").textContent; toast(`${sel}에 바이가 먼저 물어볼게요`); $("#prog").style.width = "45%"; setTimeout(() => go("s-save"), 900); };
+  const d = new Date(); $("#saveDate").textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 · ${slot} ${h12}시`;
+  $("#editBtn").onclick = () => { const t = $("#saveTitle"); const on = t.isContentEditable; t.contentEditable = on ? "false" : "true"; $("#editBtn").textContent = on ? "수정" : "완료"; if (!on) t.focus(); };
+  const ITEMS = [["11월 24일", "면접이 너무 떨림", "진행 중"], ["11월 20일", "팀플에서 나만 일함", "해결"], ["11월 17일", "휴학 고민", "해결"]];
+  let filter = "all", saved = false;
+  $("#saveBtn").onclick = () => { if (!saved) { ITEMS.unshift([`${d.getMonth() + 1}월 ${d.getDate()}일`, $("#saveTitle").textContent.trim() || "과제 시작", "진행 중"]); saved = true; $("#ongoing").textContent = "3"; } toast("기록에 저장했어요"); go("s-list"); };
+  function renderList() {
+    $("#items").innerHTML = ITEMS.filter(i => filter === "all" || i[2] === filter).map(([dt, t, st]) =>
+      `<div class="item"><div><b>${esc(t)}</b><small>${esc(dt)}</small></div><span class="chip ${st === "해결" ? "line" : ""}" style="pointer-events:none">${esc(st)}</span></div>`).join("") || `<p class="note">아직 없어요.</p>`;
+    $("#solved").textContent = ITEMS.filter(i => i[2] === "해결").length + "개";
+  }
+  $("#filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; $$("#filters .chip").forEach(c => { c.classList.toggle("sel", c === b); c.classList.toggle("line", c !== b); }); renderList(); });
+  // ---------- serious mode
+  const ov = t => { $("#ovText").textContent = t; $("#ov").classList.add("on"); };
+  $("#ovOk").onclick = () => $("#ov").classList.remove("on");
+  $("#callBtn").onclick = () => ov("자살예방상담전화 109로 연결합니다.\n(프로토타입이라 실제로 전화가 걸리지 않아요)");
+  $("#trustBtn").onclick = () => ov("연락처에서 믿는 사람을 고르는 화면으로 이어져요.\n(프로토타입)");
+  // ---------- settings: faces
+  $("#faceRow").innerHTML = FACES.map((n, i) => `<button data-face-pick="${n}" class="${i === 0 ? "on" : ""}" aria-label="${n}"><img src="${asrc(n)}" alt=""></button>`).join("");
+  const SAY = {기본: "표정 눌러 봐. 다 보여 줄게.", 감음: "응, 듣고 있어.", 말하기: "그래서 무슨 일인데?", 흘김: "또 미뤘냐.", 웃음: "뭐야, 잘했네.", 윙크: "비밀로 해 줄게.", 졸림: "나도 좀 졸리네.", 시무룩: "…그 말은 좀 서운하다.", 진지: "이건 진지하게 말할게.", 놀람: "진짜? 그렇게까지?", 한숨: "하… 그래도 괜찮아."};
+  $("#faceRow").addEventListener("click", e => { const b = e.target.closest("[data-face-pick]"); if (!b) return; const n = b.dataset.facePick; $("#setFace").src = src(n); $("#setSay").textContent = SAY[n]; $$("#faceRow button").forEach(x => x.classList.toggle("on", x === b)); });
+  // ---------- look: female / male Bai
+  const setLook = g => {
+    G = g;
+    $$("img[data-face]").forEach(i => i.src = src(i.dataset.face));
+    chatFace.src = asrc(curFace);
+    $$("#faceRow img").forEach((im, i) => im.src = asrc(FACES[i]));
+    const sel = $("#faceRow button.on"); $("#setFace").src = src(sel ? sel.dataset.facePick : "기본");
+    $$(".pick button").forEach(b => b.classList.toggle("on", b.dataset.g === g));
+  };
+  document.addEventListener("click", e => { const b = e.target.closest(".pick button"); if (b) setLook(b.dataset.g); });
+  renderList();
+}
+</script>
+<script>
+// 12/20 PC에서 보기 (위 CSS 설명 참고). 자동 브라우저(녹화·캡처)나 ?phone 을 붙이면 켜지 않음
+{
+  const off = navigator.webdriver || new URLSearchParams(location.search).has("phone");
+  if (!off) {
+    const ph = document.getElementById("phone"), dev = document.createElement("div");
+    dev.id = "dev"; ph.parentNode.insertBefore(dev, ph); dev.appendChild(ph);
+    // 12/20 오후: 테두리·옆 버튼·노치는 뺌(사용자). 휴대폰 화면만 둥근 모서리로
+    const SC = [["s-start", "처음 시작", "바이를 고르고 인사를 나눈다"], ["s-home", "홈", "오늘의 바이와 진행 중인 고민"], ["s-chat", "대화", "고민을 털어놓고 작은 행동을 정한다"],
+                ["s-list", "기록", "진행 중과 해결한 고민을 모아 본다"], ["s-settings", "설정", "표정 11개와 남자 바이를 골라 본다"], ["s-serious", "진지 모드", "위험 신호가 보이면 바이가 먼저 멈춘다"]];
+    const pv = document.createElement("aside"); pv.id = "pv"; pv.setAttribute("aria-label", "화면 바로가기");
+    pv.innerHTML = `<h2>굿바이</h2><p class="lead">까칠하지만 끝까지 들어주는<br>AI 고민 친구 바이</p><nav>${SC.map(([id, t, d]) => `<button type="button" data-go="${id}"><b>${t}</b><small>${d}</small></button>`).join("")}</nav><p class="note">휴대폰 화면도 직접 누를 수 있다.</p>`;
+    document.body.insertBefore(pv, dev);
+    const fit = () => {
+      const on = innerWidth >= 900;
+      document.documentElement.classList.toggle("present", on);
+      dev.style.zoom = on ? Math.max(0.55, Math.min(1.15, (innerHeight - 56) / 872)) : "";
+    };
+    fit(); addEventListener("resize", fit);
+    const sync = () => {
+      const cur = ph.querySelector(".screen.on"), id = cur ? cur.id : "";
+      pv.querySelectorAll("button").forEach(b => b.classList.toggle("cur", b.dataset.go === id));
+      document.documentElement.classList.toggle("dk", id === "s-serious");
+    };
+    new MutationObserver(sync).observe(ph, { subtree: true, attributes: true, attributeFilter: ["class"] }); sync();
+  }
+}
+</script>
+</body>
+</html>
