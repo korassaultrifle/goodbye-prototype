@@ -18,14 +18,14 @@
 html,body{height:100%}
 body{margin:0;background:#E9EAEF;color:var(--ink);font:15px/1.5 "Gowun Dodum",system-ui,sans-serif;word-break:keep-all;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .phone{position:relative;width:390px;height:min(844px,100vh);background:var(--bg);border-radius:40px;border:0;overflow:hidden;display:flex;flex-direction:column}
-@media(max-width:480px){body{background:var(--bg)}.phone{width:100vw;height:100vh;border-radius:0;border:0}}
+@media(max-width:480px){body{background:var(--bg)}.phone{width:100vw;height:100vh;height:100dvh;border-radius:0;border:0}}
 .status{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 34px;font-weight:400;font-size:15px;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
 .status .sys{display:flex;align-items:center;gap:6px}
 .status .sys svg{display:block}
 .status .bat{width:23px;height:11.5px;border:1.2px solid currentColor;border-radius:3.5px;position:relative;opacity:.95}
 .status .bat:before{content:"";position:absolute;right:-3.6px;top:3.2px;width:1.6px;height:3.8px;border-radius:0 1px 1px 0;background:currentColor;opacity:.5}
 .status .bat:after{content:"";position:absolute;inset:1.6px 5px 1.6px 1.6px;background:currentColor;border-radius:1.6px}
-.screen{position:absolute;inset:40px 0 0 0;display:none;flex-direction:column}
+.screen{position:absolute;inset:50px 0 0 0;display:none;flex-direction:column}
 .screen.on{display:flex}
 .top{display:flex;align-items:center;gap:10px;padding:6px 18px 10px;flex:none}
 .top h1{font-size:22px;margin:0;font-weight:400}
@@ -120,6 +120,13 @@ body{font-synthesis:none}
    영상과 같은 베이지 바탕·검은 테두리 휴대폰, 왼쪽에 이름과 화면 바로가기. 진지 모드에선 바탕이 남색으로 */
 /* 12/20 오후: 왼쪽 굿바이 제목·화면 목록은 숨김(사용자). 되살리려면 아래 html.present #pv 의 display:none 을 flex 로 */
 #pv{display:none}
+/* 12/20 홈에서 바로 대화(사용자): 큰 바이 아래 말풍선에 바이 대답, 그 위에 내가 한 말. 대화 화면은 지난 대화 보기용 */
+.talk{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.talk .say{position:static;white-space:pre-line}
+.talk .said{align-self:flex-end;max-width:80%;background:var(--navy);color:#fff;border-radius:18px 6px 18px 18px;padding:8px 13px;font-size:14px;white-space:pre-line;animation:pop .22s ease-out}
+.talk .said:empty{display:none}
+#s-home.dim .top,#s-home.dim .inputbar,#s-home.dim .chips,#s-home.dim .row,#s-home.dim small,#s-home.dim .tabs,#s-home.dim .said{opacity:0;transition:opacity .8s ease}
+#s-home.dim .say{background:var(--dark3);color:var(--dInk);border-color:transparent;transition:background-color 1.2s ease .3s,color 1.2s ease .3s}
 html.present body{background:#F5EEE3;gap:clamp(56px,8vw,140px);transition:background-color .9s ease}
 html.present.dk body{background:#1C2133}
 html.present #pv{display:none;flex-direction:column;width:330px;flex:none;text-align:left}
@@ -173,9 +180,9 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
     </div>
     <div class="body" style="display:flex;flex-direction:column;gap:12px">
       <small style="color:var(--ink3);margin:0 2px">민서 · 진행 중 고민 <span id="ongoing">2</span></small>
-      <div class="stage" style="height:380px"><img id="homeFace" data-face="기본" alt="바이" style="top:0"><div class="say" id="greet"></div></div>
+      <div class="stage" style="height:380px"><img id="homeFace" data-face="기본" alt="바이" style="top:0"><div class="talk"><div class="said" id="homeSaid"></div><div class="say" id="greet"></div></div></div>
       <button class="row" data-go="s-list"><b>면접이 너무 떨림</b><small>11월 24일 · 진행 중</small></button>
-      <div class="chips"><button class="chip" data-start="응, 들어 봐">응, 들어 봐</button><button class="chip" data-start="그냥 들어줘">그냥 들어줘</button><button class="chip" data-go="s-list">기록 볼래</button></div>
+      <div class="chips" id="homeQuick"><button class="chip" data-start="응, 들어 봐">응, 들어 봐</button><button class="chip" data-start="그냥 들어줘">그냥 들어줘</button><button class="chip" data-go="s-list">기록 볼래</button></div>
     </div>
     <form class="inputbar" id="homeForm"><input id="homeIn" placeholder="바이한테 말하기…" autocomplete="off"><button class="send" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
     <nav class="tabs"><button class="tab on" data-go="s-home"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>대화</button><button class="tab" data-go="s-list"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>기록</button><button class="tab" data-go="s-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button></nav>
@@ -281,7 +288,7 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   $$("img[data-face]").forEach(i => i.src = src(i.dataset.face));
   const go = id => { $$(".screen").forEach(s => s.classList.toggle("on", s.id === id)); const p = $("#phone"); p.querySelector(".status").style.color = id === "s-serious" ? "var(--dInk)" : ""; p.style.background = id === "s-serious" ? "var(--dark)" : ""; if (id === "s-list") renderList(); if (id === "s-chat") startChat(); if (id === "s-serious") { const s = $("#s-serious"); s.classList.remove("enter"); void s.offsetWidth; s.classList.add("enter"); } };
   // 대화 중 위험 신호: 대화 화면이 어두워진 뒤 진지 모드로 (12/16)
-  const toSerious = () => { const c = $("#s-chat"), p = $("#phone"); c.classList.add("dim"); p.style.background = "var(--dark)"; p.querySelector(".status").style.color = "var(--dInk)"; setTimeout(() => { go("s-serious"); c.classList.remove("dim"); }, 1700); };
+  const toSerious = () => { const c = $(".screen.on"), p = $("#phone"); c.classList.add("dim"); p.style.background = "var(--dark)"; p.querySelector(".status").style.color = "var(--dInk)"; setTimeout(() => { go("s-serious"); c.classList.remove("dim"); }, 1700); };
   document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { e.preventDefault(); go(b.dataset.go); } });
   // time-aware greeting (새벽/아침/낮/저녁/밤)
   const now = new Date(), h = now.getHours(), h12 = h % 12 || 12;
@@ -297,18 +304,18 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   const blink = () => { $$(".screen.on img[data-face='기본']").forEach(i => { i.src = src("감음"); setTimeout(() => i.src = src("기본"), 160); }); };
   setInterval(blink, 4200);
   // ---------- chat
-  const msgs = $("#msgs"), quick = $("#quick"), chatFace = $("#chatFace");
+  const msgs = $("#msgs"), quick = $("#quick"), chatFace = $("#chatFace"), greetEl = $("#greet"), homeQuick = $("#homeQuick"), homeFace = $("#homeFace");
   let curFace = "기본";
-  const face = n => { curFace = n; chatFace.src = asrc(n); };
+  const face = n => { curFace = n; chatFace.src = asrc(n); homeFace.dataset.face = n; homeFace.src = src(n); };
   const scroll = () => { const b = $("#chatBody"); b.scrollTop = b.scrollHeight; };
-  const add = (who, text) => { const d = document.createElement("div"); d.className = "b " + who; d.textContent = text; msgs.appendChild(d); scroll(); return d; };
-  const chips = list => { quick.innerHTML = list.map(c => `<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join(""); scroll(); };
+  const add = (who, text) => { if (who === "me") $("#homeSaid").textContent = text; const d = document.createElement("div"); d.className = "b " + who; d.textContent = text; msgs.appendChild(d); scroll(); return d; };
+  const chips = list => { const h = list.map(c => `<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join(""); quick.innerHTML = h; homeQuick.innerHTML = h + (msgs.children.length ? `<button class="chip line" data-go="s-chat">지난 대화 보기</button>` : ""); scroll(); };
   let step = 0, busy = false;
   const CRISIS = ["죽고 싶", "죽어 버리고 싶", "자살", "자해", "사라지고 싶", "살고 싶지 않", "목숨을 끊", "극단적 선택", "뛰어내리고 싶"];
   const norm = s => String(s).replace(/[\s.,!?~…·'"“”‘’ㅠㅜ^]+/g, "").toLowerCase();
   const bai = (text, f, then) => {
-    busy = true; face("말하기"); const t = add("bai typing", "…");
-    setTimeout(() => { t.classList.remove("typing"); t.textContent = text; face(f); busy = false; if (then) then(); scroll(); armIdle(); }, 650 + Math.min(900, text.length * 18));
+    busy = true; face("말하기"); const t = add("bai typing", "…"); greetEl.textContent = "…";
+    setTimeout(() => { t.classList.remove("typing"); t.textContent = text; greetEl.textContent = text; face(f); busy = false; if (then) then(); scroll(); armIdle(); }, 650 + Math.min(900, text.length * 18));
   };
   const flows = {
     open(user) {
@@ -414,21 +421,23 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
     if (/\?$|뭐야$|어때$|할까$|냐$|니$|거야$|있어$/.test(text.trim()) || text.includes("?")) return bai(pick("ask", FALL_ASK), "기본");
     return bai(pick("say", FALL_SAY), "기본");
   };
+  greetEl.textContent = wbLine("인사") || GREET[slot];
   // 말이 끊기면 바이가 먼저 (데스크탑 '먼저 말 걸기 · 조용할 때'와 같은 대사), 연달아 두 번까지만
   let idle = 0, pokes = 0;
   const armIdle = () => { clearTimeout(idle); idle = setTimeout(() => {
-    if (busy || pokes >= 2 || !$("#s-chat").classList.contains("on") || !msgs.children.length) return;
+    if (busy || pokes >= 2 || !($("#s-chat").classList.contains("on") || $("#s-home").classList.contains("on")) || !msgs.children.length) return;
     const by = WB.replies["먼저 말 걸기"] || {}, lines = by["조용할 때"];
     if (lines && lines.length) { pokes++; bai(pick("idle", lines), "기본"); }
   }, 30000); };
   function startChat() {
     if (msgs.children.length) return;
-    add("bai", wbLine("인사") || GREET[slot]); face("웃음"); armIdle();
+    add("bai", greetEl.textContent || GREET[slot]); armIdle();
     chips(["과제가 내일까지인데 아직 시작도 못 했어", "그냥 들어줘", "너 누구야"]);
   }
   const send = text => { if (!text || busy) return; pokes = 0; clearTimeout(idle); add("me", text); chips([]); reply(text); };
   quick.addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) send(b.dataset.q); });
-  const openChat = first => { go("s-chat"); if (first) send(first); };
+  homeQuick.addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) send(b.dataset.q); });
+  const openChat = first => { if (!first) return; if (!msgs.children.length) add("bai", greetEl.textContent); send(first); };
   $$("[data-start]").forEach(b => b.onclick = () => openChat(b.dataset.start));
   $("#homeForm").onsubmit = e => { e.preventDefault(); const v = $("#homeIn").value.trim(); $("#homeIn").value = ""; openChat(v); };
   $("#chatForm").onsubmit = e => { e.preventDefault(); const v = $("#chatIn").value.trim(); $("#chatIn").value = ""; send(v); };
