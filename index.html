@@ -66,6 +66,13 @@ body{margin:0;background:#E9EAEF;color:var(--ink);font:15px/1.5 "Gowun Dodum",sy
 .b.bai{align-self:flex-start;background:var(--beige);border-top-left-radius:6px}
 .b.me{align-self:flex-end;background:var(--navy);color:#fff;border-top-right-radius:6px}
 .b.typing{color:var(--ink3)}
+/* 12/21 바이가 대답을 준비하는 동안: 글 없이 점 세 개가 차례로 위아래로 (사용자: "점만 위아래로 글없이") */
+.tdots{display:inline-flex;align-items:center;gap:4px;height:1.45em;vertical-align:middle}
+.tdots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.4;animation:hop 1s ease-in-out infinite}
+.tdots i:nth-child(2){animation-delay:.15s}.tdots i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:.9}}
+@media(prefers-reduced-motion:reduce){.tdots i{animation:none;opacity:.6}}
+.b.me.typing{color:#fff} /* 내가 쓰는 동안 내 쪽 남색 말풍선에도 점 (사용자: "나도 글쓰는데 점 있어야한다") */
 @keyframes pop{from{opacity:0;transform:translateY(6px)}}
 .chathead{display:flex;align-items:center;gap:10px;padding:4px 14px 10px;border-bottom:1px solid var(--line);flex:none}
 .av{width:44px;height:44px;border-radius:50%;background:var(--beigeL);overflow:hidden;flex:none;position:relative}
@@ -378,16 +385,18 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   let curFace = "기본";
   const face = n => { curFace = n; chatFace.src = asrc(n); homeFace.dataset.face = n; homeFace.src = src(n); };
   const scroll = () => { const b = $("#chatBody"); b.scrollTop = b.scrollHeight; };
-  const add = (who, text) => { if (who === "me") $("#homeSaid").textContent = text; const d = document.createElement("div"); d.className = "b " + who; d.textContent = text; msgs.appendChild(d); scroll(); return d; };
+  const said = () => msgs.querySelectorAll(".b:not(.me.typing)").length;  // 내가 쓰는 중 점 말풍선은 세지 않음
+  const DOTS = '<span class="tdots" role="img" aria-label="쓰는 중"><i></i><i></i><i></i></span>';
+  const add = (who, text) => { if (who === "me") { const mt = msgs.querySelector(".b.me.typing"); if (mt) mt.remove(); $("#homeSaid").textContent = text; } const d = document.createElement("div"); d.className = "b " + who; d.textContent = text; msgs.appendChild(d); scroll(); return d; };
   const setRow = (title, st) => { const d0 = new Date(); $("#homeRow").innerHTML = `<b>${esc(title)}</b><small>${d0.getMonth() + 1}월 ${d0.getDate()}일 · ${st}</small>`; };
-  const chips = list => { const h = list.map(c => `<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join(""); quick.innerHTML = h; homeQuick.innerHTML = h + (msgs.children.length ? `<button class="chip line" data-go="s-chat">지난 대화 보기</button>` : ""); scroll(); };
+  const chips = list => { const h = list.map(c => `<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join(""); quick.innerHTML = h; homeQuick.innerHTML = h + (said() ? `<button class="chip line" data-go="s-chat">지난 대화 보기</button>` : ""); scroll(); };
   let step = 0, busy = false;
   const DEFAULTS = () => step === 9 ? ["고마워"] : ["고민 있어", "그냥 들어줘", "지금 몇 시야?"];
   const pending = [];  // 바이가 말하는 중에 보낸 말은 줄 세워 두었다가 차례로 답한다
   const CRISIS = ["죽고 싶", "죽어 버리고 싶", "자살", "자해", "사라지고 싶", "살고 싶지 않", "목숨을 끊", "극단적 선택", "뛰어내리고 싶"];
   const norm = s => String(s).replace(/[\s.,!?~…·'"“”‘’ㅠㅜ^]+/g, "").toLowerCase();
   const bai = (text, f, then) => {
-    busy = true; face("말하기"); const t = add("bai typing", "…"); greetEl.textContent = "…";
+    busy = true; face("말하기"); const t = add("bai typing", ""); t.innerHTML = DOTS; greetEl.innerHTML = DOTS;
     setTimeout(() => { t.classList.remove("typing"); t.textContent = text; greetEl.textContent = text; face(f); busy = false; if (then) then();
       if (!quick.children.length && !pending.length) chips(DEFAULTS());
       scroll(); armIdle();
@@ -503,21 +512,32 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   // 말이 끊기면 바이가 먼저 (데스크탑 '먼저 말 걸기 · 조용할 때'와 같은 대사), 연달아 두 번까지만
   let idle = 0, pokes = 0;
   const armIdle = () => { clearTimeout(idle); idle = setTimeout(() => {
-    if (busy || pokes >= 2 || !($("#s-chat").classList.contains("on") || $("#s-home").classList.contains("on")) || !msgs.children.length) return;
+    if (busy || pokes >= 2 || !($("#s-chat").classList.contains("on") || $("#s-home").classList.contains("on")) || !said()) return;
     const by = WB.replies["먼저 말 걸기"] || {}, lines = by["조용할 때"];
     if (lines && lines.length) { pokes++; $("#homeSaid").textContent = ""; bai(pick("idle", lines), "기본"); }
   }, 30000); };
   function startChat() {
-    if (msgs.children.length) return;
+    if (said()) return;
     add("bai", greetEl.textContent || GREET[slot]); armIdle();
     chips(["과제가 내일까지인데 아직 시작도 못 했어", "그냥 들어줘", "너 누구야"]);
   }
   const send = text => { if (!text) return; pokes = 0; clearTimeout(idle); add("me", text); quick.innerHTML = ""; homeQuick.innerHTML = ""; if (busy) { pending.push(text); return; } reply(text); };
   quick.addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) send(b.dataset.q); });
   homeQuick.addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) send(b.dataset.q); });
-  const openChat = first => { if (!first) return; if (!msgs.children.length) add("bai", greetEl.textContent); send(first); };
+  const openChat = first => { if (!first) return; if (!said()) add("bai", greetEl.textContent); send(first); };
   $$("[data-start]").forEach(b => b.onclick = () => openChat(b.dataset.start));
   $$(".send").forEach(b => b.addEventListener("mousedown", e => e.preventDefault()));
+  // 12/21 내가 입력칸에 쓰는 동안: 대화 화면 끝에 내 말풍선 점, 홈은 바이 위 '내가 한 말' 자리에 점. 보내면 글로 바뀌고, 비우면 원래대로
+  const meTyping = () => {
+    const on = ["homeIn", "chatIn"].some(id => $("#" + id).value.trim() !== "");
+    const hs = $("#homeSaid"), dotted = !!hs.querySelector(".tdots");
+    if (on && !dotted) { hs.dataset.prev = hs.textContent; hs.innerHTML = DOTS; }
+    if (!on && dotted) hs.textContent = hs.dataset.prev || "";
+    let mt = msgs.querySelector(".b.me.typing");
+    if (on && !mt) { mt = document.createElement("div"); mt.className = "b me typing"; mt.innerHTML = DOTS; msgs.appendChild(mt); scroll(); }
+    if (!on && mt) mt.remove();
+  };
+  ["#homeIn", "#chatIn"].forEach(s => $(s).addEventListener("input", meTyping));
   $("#homeForm").onsubmit = e => { e.preventDefault(); const v = $("#homeIn").value.trim(); $("#homeIn").value = ""; openChat(v); };
   $("#chatForm").onsubmit = e => { e.preventDefault(); const v = $("#chatIn").value.trim(); $("#chatIn").value = ""; send(v); };
   // ---------- small action / save / list
