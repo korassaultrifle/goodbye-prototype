@@ -209,6 +209,16 @@ html.present.dk #dev{box-shadow:inset 0 0 0 1px #4A4A50,0 0 0 1px #6E6E74,0 0 0 
 html.present #dev .phone{height:844px;border:0;border-radius:46px}
 html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radius:2px}
 
+/* 12/21 직접 그린 배경 넣기 (디자인 시스템 '그래픽 에셋' 쓰는 곳 그대로): 방은 처음 시작, 골목은 기록 화면 위, 패턴은 빈 화면 */
+#s-start .stage{background:#1C2542 url('bg/방.webp') 72% 60%/cover no-repeat;border-radius:18px}
+/* 12/21 사용자: 바이 뒤에 별·달 패턴 배경을 크게 (화면 폭만큼 큰 무늬). 처음 시작은 방 그림 그대로 */
+.stage{background:#1C2542 url('bg/패턴.webp') center top/380px repeat}
+#s-start .stage{background:#1C2542 url('bg/방.webp') 72% 60%/cover no-repeat}
+#s-list .top{background:#1C2542 url('bg/골목_밤.webp') center 58%/cover no-repeat;min-height:104px;align-items:flex-end;padding-bottom:12px}
+#s-list .top h1{color:#EEF1F7}
+html.day #s-list .top{background-color:#CFE0F4;background-image:url('bg/골목_낮.webp')}
+html.day #s-list .top h1{color:var(--navy)}
+.empty{display:grid;place-items:center;height:220px;margin-top:8px;border-radius:16px;background:#1C2542 url('bg/패턴.webp') center/170px repeat;color:#EEF1F7;font-size:14px}
 </style>
 </head>
 <body>
@@ -371,6 +381,7 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   const tick = () => { const n = new Date(); $("#clock").textContent = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); };
   tick(); setInterval(tick, 10000);
   const slot = h >= 1 && h <= 5 ? "새벽" : h <= 10 && h >= 6 ? "아침" : h <= 17 && h >= 11 ? "낮" : h <= 20 && h >= 18 ? "저녁" : "밤";
+  document.documentElement.classList.toggle("day", slot === "아침" || slot === "낮");  // 12/21 낮에는 기록 화면 위 골목도 낮
   const GREET = {새벽: `새벽 ${h12}시인데 아직 깨어 있네.\n잠이 안 와?`, 아침: `아침이네. 밥은 먹고 나왔냐?\n오늘 뭐 있어?`, 낮: `왔냐. 점심은 먹었고?\n오늘 뭐 하다 왔어?`, 저녁: `저녁 ${h12}시네. 오늘 하루 어땠어?`, 밤: `밤 ${h12}시네. 또 혼자 끙끙대고 있었냐?\n무슨 일인데.`};
   $("#greet").textContent = GREET[slot];
   $("#ctx").textContent = `${slot} ${h12}시 · 집 · 텍스트`;
@@ -549,7 +560,7 @@ html.present #dev b.k{position:absolute;width:4px;background:#2B2B2E;border-radi
   $("#saveBtn").onclick = () => { setRow($("#saveTitle").textContent.trim() || "과제 시작", "진행 중"); if (!saved) { ITEMS.unshift([`${d.getMonth() + 1}월 ${d.getDate()}일`, $("#saveTitle").textContent.trim() || "과제 시작", "진행 중"]); saved = true; $("#ongoing").textContent = "3"; } toast("기록에 저장했어요"); go("s-list"); };
   function renderList() {
     $("#items").innerHTML = ITEMS.filter(i => filter === "all" || i[2] === filter).map(([dt, t, st]) =>
-      `<div class="item"><div><b>${esc(t)}</b><small>${esc(dt)}</small></div><span class="chip ${st === "해결" ? "line" : ""}" style="pointer-events:none">${esc(st)}</span></div>`).join("") || `<p class="note">아직 없어요.</p>`;
+      `<div class="item"><div><b>${esc(t)}</b><small>${esc(dt)}</small></div><span class="chip ${st === "해결" ? "line" : ""}" style="pointer-events:none">${esc(st)}</span></div>`).join("") || `<div class="empty">아직 없어요</div>`;
     $("#solved").textContent = ITEMS.filter(i => i[2] === "해결").length + "개";
   }
   $("#filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; $$("#filters .chip").forEach(c => { c.classList.toggle("sel", c === b); c.classList.toggle("line", c !== b); }); renderList(); });
