@@ -14,9 +14,21 @@
     return kv.find(v => want.test(v.name) && /Natural|Online/i.test(v.name)) || kv.find(v => want.test(v.name))
         || (male ? null : kv.find(v => /Google/i.test(v.name))) || kv[0] || null;
   };
+  // 미리 받아 둔 선희·인준 mp3 (목소리_만들기.py, voices/manifest.js). 같은 글이면 이걸 튼다
+  const norm = s => String(s).replace(/\s+/g, '');
+  const hash = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
+  const HAVE = { f: new Set((window.VOICE_HAVE || {}).f || []), m: new Set((window.VOICE_HAVE || {}).m || []) };
+  let audio = null;
   window.__voiceSay = text => {
-    if (auto || !synth) return;
-    synth.cancel(); stopRec();
+    if (auto) return;
+    if (synth) synth.cancel(); if (audio) { audio.pause(); audio = null; } stopRec();
+    const g = typeof G !== 'undefined' && G === 'm' ? 'm' : 'f', k = hash(norm(text));
+    if (HAVE[g].has(k)) {
+      audio = new Audio(`voices/${g}/${k}.mp3`); talking = true;
+      const end = () => { talking = false; audio = null; if (on) setTimeout(startRec, 300); };
+      audio.onended = end; audio.onerror = end; audio.play().catch(end); return;
+    }
+    if (!synth) return;
     const u = new SpeechSynthesisUtterance(String(text).replace(/\n/g, ' '));
     u.lang = 'ko-KR'; u.rate = 1.05; u.voice = pickVoice();
     if (typeof G !== 'undefined' && G === 'm' && !(u.voice && /InJoon|인준/i.test(u.voice.name))) u.pitch = 0.8;
@@ -39,6 +51,6 @@
   window.__micToggle = state => {
     on = state;
     if (!SR && on) { if (window.D) window.D.showBubble(document.getElementById('say'), '이 브라우저는 음성 인식이 안 돼. 크롬이나 엣지에서 열어 줘.'); return; }
-    if (on) { if (synth) synth.cancel(); talking = false; startRec(); } else stopRec();
+    if (on) { if (synth) synth.cancel(); if (audio) { audio.pause(); audio = null; } talking = false; startRec(); } else stopRec();
   };
 })();
