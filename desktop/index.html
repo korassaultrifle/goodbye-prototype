@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>굿바이 데스크탑 프로토타입</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  /* 12/21 데스크탑 프로토타입. 시연용 실시간 바이 화면(Open-LLM-VTuber\frontend\bai)과 같은 겉모양에 휴대폰 프로토타입의 기능을 모두 넣음
+     (사용자: "데탑 버전은 폰버전에 있는거 다 쓸수 있게", "데탑 화면에서 달라보여야"): 휴대폰 화면을 옮기지 않고 넓은 화면에 맞게 바꿈.
+     아래 탭 대신 왼쪽 위 '지난 대화·기록·설정', 기록·달력·설정·작은 행동·기록 저장은 왼쪽 판, 바이는 가운데 전신, 바이 말은 바이 오른쪽,
+     빠른 답은 입력칸 바로 위. 처음 시작은 방 그림 위 전신 바이 + 왼쪽에서 여자·남자 바이 고르기.
+     서버 없이 휴대폰 프로토타입과 같은 대본·단어장으로 대답함. 바이 그림·배경은 직접 그린 것 */
+  :root { --navy: #343F64; --beige: #EFE1CB; --sky: #C3D6F0; --bg: #F7F7F9; --card: #FCFCFD; --ink: #1F2328; --ink2: #5C6370; --ink3: #8A909A; --line: #E6E8EC; --beigeL: #F5EEE3;
+          --dark: #1C2133; --dark2: #262D45; --dark3: #2F3754; --dInk: #EEF1F7; --dInk2: #C9D0E4; --dInk3: #9AA3BD; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }   /* .pb의 display:flex가 hidden을 덮어 목록·달력이 같이 보였음 */
+  html, body { margin: 0; height: 100%; font-family: "Gowun Dodum", "Noto Sans KR", "Malgun Gothic", sans-serif; font-synthesis: none; color: var(--ink); word-break: keep-all; }
+  b, strong { font-weight: 400; }
+  body { background: #1C2542 url('bg/골목_밤.png') center 100% / cover no-repeat; overflow: hidden; }  /* 아래 끝에 맞춤: 72%면 별 하나가 위 줄 '골목' 글자에 겹침 */
+  body.day { background-color: #CFE0F4; background-image: url('bg/골목_낮.png'); }
+  body.start { background-image: url('bg/방_밤.png'); background-position: 62% 70%; }   /* 처음 시작은 방 (휴대폰 처음 시작과 같음) */
+  body.start.day { background-image: url('bg/방_낮.png'); }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, [contenteditable]:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+  /* 위: 바이 · 시간 · 골목, 지난 대화·기록·설정 / 낮·밤 */
+  #top { position: fixed; left: 0; right: 0; top: 0; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 26px 40px; color: var(--dInk); }
+  #top > b { font-size: 24px; }
+  #top small { font-size: 16px; color: var(--dInk2); margin-right: 12px; }
+  #top .sp { flex: 1; }
+  body.day #top { color: var(--ink); } body.day #top small { color: var(--ink2); }
+  body.start #top, body.start #bar { display: none; }
+  .pill { display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 16px 0 14px; border: 1px solid var(--line); border-radius: 23px; background: var(--card); color: var(--ink2); font-size: 16px; }
+  .pill svg { width: 18px; height: 18px; }
+  .pill.on { border-color: var(--navy); color: var(--navy); }
+  .pill:active, .seg button:active { transform: scale(.96); }
+  .seg { display: flex; gap: 2px; height: 46px; padding: 4px; border: 1px solid var(--line); border-radius: 23px; background: var(--card); }
+  .seg button { display: flex; align-items: center; gap: 5px; height: 36px; padding: 0 14px 0 12px; border: 0; border-radius: 18px; background: none; color: var(--ink2); font-size: 15px; }
+  .seg button svg { width: 17px; height: 17px; }
+  .seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+  /* 왼쪽 메뉴 (264px). 열려 있으면 골목 화면이 그만큼 오른쪽으로 */
+  #side { position: fixed; z-index: 5; left: 0; top: 0; bottom: 0; width: 264px; display: flex; flex-direction: column; gap: 2px; padding: 18px 12px 16px;
+          background: var(--card); border-right: 1px solid var(--line); transition: transform .25s ease; }
+  body.side-off #side, body.start #side { transform: translateX(-100%); }
+  .sh { display: flex; align-items: center; gap: 8px; padding: 0 4px 14px; }
+  .logo { font-size: 22px; color: var(--navy); }
+  .ib { width: 40px; height: 40px; border: 0; border-radius: 12px; background: none; color: var(--ink2); display: grid; place-items: center; padding: 0; flex: none; }
+  .ib svg { width: 22px; height: 22px; }
+  .ib:hover, .nv:hover, .si:hover { background: #F0F1F4; }
+  #top .ib { color: var(--dInk); background: rgba(255, 255, 255, .12); margin-right: 4px; }
+  body.day #top .ib { color: var(--ink2); background: var(--card); }
+  body:not(.side-off) #top .ib { display: none; }
+  .nv { display: flex; align-items: center; gap: 12px; width: 100%; height: 42px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--ink2); font-size: 15.5px; text-align: left; }
+  .nv svg { width: 21px; height: 21px; }
+  .nv.on { background: #EEF0F4; color: var(--navy); }
+  .slab { font-size: 13px; color: var(--ink3); margin: 22px 12px 4px; }
+  .si { display: block; width: 100%; border: 0; border-radius: 12px; background: none; text-align: left; padding: 8px 12px; color: var(--ink); }
+  .si b { display: block; font-size: 15px; } .si small { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 1px; }
+  .si.on { background: #EEF0F4; } .si.on b { color: var(--navy); }
+  .me { margin-top: auto; display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 12px 2px; border: 0; border-top: 1px solid var(--line); background: none; font-size: 15px; color: var(--ink2); text-align: left; }
+  .av { width: 30px; height: 30px; border-radius: 50%; background: var(--beige); color: #6B5A3E; display: grid; place-items: center; font-size: 14px; }
+  body:not(.side-off):not(.start) #top, body:not(.side-off):not(.start) #stage, body:not(.side-off):not(.start) #bar { left: 264px; }
+  body:not(.side-off):not(.start) .panel, body:not(.side-off):not(.start) #serious { left: 292px; }
+  #top, #stage, #bar { transition: left .25s ease; }
+  body.serious #side { background: var(--dark2); border-color: #3A4466; }
+  body.serious .nv, body.serious .slab, body.serious .si small, body.serious .me { color: var(--dInk3); } body.serious .si b, body.serious .logo { color: var(--dInk); }
+  body.serious .nv.on, body.serious .si.on { background: var(--dark3); } body.serious .me { border-color: #3A4466; }
+
+  /* 가운데: 바이 */
+  #stage { position: fixed; inset: 0 0 172px 0; }   /* 12/21 사용자 "붕 떠있네": 발이 지평선이 아니라 길 위에 오게 내림 (예전 236) */
+  body.start #stage { inset: 0 0 3vh 0; }   /* 처음 시작은 입력칸이 없으니 바이를 크게, 방 바닥에 세움 (12/21 사용자: 위치 수정) */
+  canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+
+  /* 말풍선: 바이 말은 바이 오른쪽, 내 말은 바이 왼쪽 남색 (둘 다 바이 쪽 모서리 6) */
+  #say { position: fixed; z-index: 2; display: none; width: fit-content; background: var(--beige); color: var(--ink); border-radius: 6px 20px 20px 20px; padding: 15px 24px;
+         font-size: 20px; line-height: 1.6; white-space: pre-line; box-shadow: 0 8px 24px rgba(12, 16, 32, .22);
+         left: calc(50% + 150px); top: calc((100vh - 236px) * .26); max-width: 400px; }   /* 자리는 app.js placeSay()가 바이 어깨 오른쪽으로 맞춤 */
+  #mine { position: fixed; z-index: 2; display: none; width: fit-content; max-width: 400px;   /* 내 말은 바이 왼쪽 (자리는 placeSay) */
+          background: var(--navy); color: #fff; border-radius: 20px 6px 20px 20px; padding: 13px 22px; font-size: 18px; line-height: 1.55; white-space: pre-line; box-shadow: 0 8px 24px rgba(12, 16, 32, .22); }
+  .pop { animation: pop .22s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* 아래: 상태 글, 빠른 답, 마이크·입력칸·보내기 */
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-bottom: 30px; pointer-events: none; }
+  #bar > * { pointer-events: auto; }
+  #status { font-size: 15px; color: var(--dInk2); min-height: 20px; }
+  body.day #status { color: var(--ink2); }
+  #quick { justify-content: center; max-width: 780px; min-height: 34px; }
+  form { display: flex; align-items: center; gap: 10px; width: min(780px, 94vw); padding: 10px; border-radius: 38px; background: var(--bg); box-shadow: 0 12px 32px rgba(12, 16, 32, .28); }
+  form input { flex: 1; min-width: 0; height: 56px; padding: 0 24px; border-radius: 28px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 18px; outline: none; }
+  form input::placeholder { color: var(--ink3); }
+  .mic, .send { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; padding: 0; transition: transform .1s ease, background-color .2s ease; }
+  .mic { border: 1.2px solid var(--navy); background: var(--card); color: var(--navy); }
+  .mic.on { background: var(--navy); color: #fff; }
+  .send { border: 0; background: var(--navy); color: #fff; }
+  .mic svg, .send svg { width: 24px; height: 24px; }
+  .send svg { stroke-width: 2; }
+  .mic:active, .send:active { transform: scale(.96); }
+
+  /* 왼쪽 판 (처음 시작, 지난 대화, 기록, 설정, 작은 행동, 기록 저장). 입력줄과 같은 바탕·그림자 */
+  .panel { position: fixed; z-index: 3; left: 6vw; width: 390px; display: none; flex-direction: column; gap: 14px; padding: 22px 22px 24px; border-radius: 22px;
+           background: var(--bg); color: var(--ink); box-shadow: 0 12px 32px rgba(12, 16, 32, .28); }
+  .panel.on { display: flex; animation: pop .22s ease-out; }
+  .panel.tall { top: 104px; max-height: calc(100vh - 300px); }
+  .panel.mid { top: 50%; transform: translateY(-56%); }
+  .panel.mid.on { animation: none; }
+  .pb { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; margin: 0 -6px; padding: 0 6px; scrollbar-width: none; }
+  .ph { display: flex; align-items: center; gap: 8px; }
+  .ph b { flex: 1; font-size: 20px; }
+  .x { width: 36px; height: 36px; border: 0; border-radius: 12px; background: none; color: var(--ink2); display: grid; place-items: center; padding: 0; flex: none; }
+  .x svg { width: 20px; height: 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 0; background: var(--sky); color: var(--navy); border-radius: 16px; padding: 6px 13px; font-size: 14px; min-height: 34px; }
+  .chip.sel { background: var(--navy); color: #fff; }
+  .chip.line { background: var(--card); border: 1px solid var(--line); color: var(--ink2); }
+  .chip.tag { background: var(--beige); color: #6B5A3E; }
+  span.chip { display: inline-flex; align-items: center; }
+  .btn { width: 100%; height: 52px; border-radius: 14px; border: 0; background: var(--navy); color: #fff; font-size: 16px; }
+  .btn.sec { background: var(--card); color: var(--navy); border: 1.2px solid var(--navy); }
+  .btn.sm { height: 44px; font-size: 15px; }
+  .btn:active, .chip:active { transform: scale(.96); }
+  .link { border: 0; background: none; color: var(--ink3); font-size: 15px; padding: 4px; align-self: center; }
+  .lab { font-size: 13px; color: var(--ink2); margin: 2px 2px -6px; }
+  .prog { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 12px; }
+  .prog i { display: block; height: 100%; width: 30%; background: var(--navy); border-radius: 4px; transition: width .4s ease; }
+  .muted { margin: 0; font-size: 14px; color: var(--ink2); line-height: 1.6; }
+  .pick { display: flex; gap: 10px; }
+  .pick button { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--card); border-radius: 26px; padding: 4px 16px 4px 4px; font-size: 15px; color: var(--ink2); }
+  .pick img { width: 40px; height: 40px; border-radius: 50%; background: var(--beigeL); display: block; }
+  .pick button.on { border: 2px solid var(--navy); color: var(--navy); padding: 3px 15px 3px 3px; }
+  /* 지난 대화 */
+  .msgs { display: flex; flex-direction: column; gap: 10px; }
+  .m { max-width: 82%; padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.55; white-space: pre-line; }
+  .m.bai { align-self: flex-start; background: var(--beige); border-top-left-radius: 6px; }
+  .m.me { align-self: flex-end; background: var(--navy); color: #fff; border-top-right-radius: 6px; }
+  /* 기록 목록: 상자 없이 여백으로 나눈 줄 */
+  .row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: none; padding: 10px 2px; border-radius: 12px; color: inherit; }
+  .row span { flex: 1; }
+  .row b { display: block; font-size: 16px; }
+  .row small { display: block; font-size: 13px; color: var(--ink3); margin-top: 2px; }
+  .row.on b { color: var(--navy); }
+  .tag2 { font-style: normal; font-size: 13px; border-radius: 14px; padding: 4px 11px; background: var(--sky); color: var(--navy); white-space: nowrap; }
+  .tag2.done { border: 1px solid var(--line); color: var(--ink2); background: var(--card); }
+  .more { display: flex; flex-direction: column; gap: 10px; padding: 0 2px 12px; font-size: 14.5px; color: var(--ink2); line-height: 1.6; }
+  .sum { margin: 2px; font-size: 14px; color: var(--ink2); }
+  .empty { display: grid; place-items: center; height: 120px; border-radius: 16px; background: var(--card); color: var(--ink3); font-size: 14px; }
+  /* 달력 (휴대폰과 같은 칸·점) */
+  .calhead { display: flex; align-items: center; gap: 4px; }
+  .calhead b { flex: 1; text-align: center; font-size: 17px; }
+  .calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .calgrid .wd { font-size: 11.5px; color: var(--ink3); padding: 2px 0 4px; }
+  .calgrid button { border: 0; background: none; border-radius: 12px; height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: var(--ink); padding: 0; }
+  .calgrid button.out { visibility: hidden; }
+  .calgrid button.today { box-shadow: inset 0 0 0 1.2px var(--navy); }
+  .calgrid button.sel { background: var(--navy); color: #fff; }
+  .calgrid .pts { display: flex; gap: 3px; height: 6px; }
+  .calgrid .pts i { width: 6px; height: 6px; border-radius: 50%; background: var(--navy); }
+  .calgrid .pts i.plan { background: var(--beige); box-shadow: inset 0 0 0 1px #6B5A3E; }
+  .calgrid button.sel .pts i { background: #fff; } .calgrid button.sel .pts i.plan { background: var(--beige); }
+  .callegend { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--ink3); }
+  .callegend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--navy); margin-right: 5px; vertical-align: 1px; }
+  .callegend i.plan { background: var(--beige); box-shadow: inset 0 0 0 1px #6B5A3E; }
+  .dayhead { font-size: 15px; margin: 2px 2px -4px; }
+  .item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 2px; }
+  .item b { display: block; font-size: 15.5px; } .item small { display: block; color: var(--ink3); font-size: 12.5px; margin-top: 2px; }
+  /* 설정: 표정 11개 */
+  .faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .faces button { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line); background: var(--beigeL); overflow: hidden; padding: 0; }
+  .faces img { width: 100%; height: 100%; display: block; }
+  .faces button.on { border: 2px solid var(--navy); }
+  .set { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 2px; font-size: 15px; }
+  /* 일정 넣기 창 */
+  .ov { position: fixed; inset: 0; z-index: 7; background: rgba(28, 33, 51, .55); display: none; align-items: center; justify-content: center; }
+  .ov.on { display: flex; }
+  .dialog { width: 380px; background: var(--card); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .sheetin { width: 100%; height: 46px; border-radius: 14px; border: 1px solid var(--line); background: #fff; padding: 0 14px; font-size: 15px; color: var(--ink); }
+
+  .toast { position: fixed; left: 50%; bottom: 192px; transform: translateX(-50%); z-index: 8; background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 12px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .25s; white-space: nowrap; }
+  .toast.on { opacity: .94; }
+
+  /* 진지 모드: 배경 그림 없이 어두운 바탕만 (12/21 사용자: 위기 신호 화면은 배경 빼기) */
+  #dark { position: fixed; inset: 0; background: var(--dark); opacity: 0; transition: opacity 1.4s ease; pointer-events: none; z-index: 0; }
+  body.serious #dark { opacity: 1; }
+  #serious { position: fixed; z-index: 3; left: 6vw; top: 50%; transform: translateY(-58%); width: 380px; display: none; flex-direction: column; gap: 12px; color: var(--dInk); }
+  body.serious #serious { display: flex; }
+  #serious .spill { align-self: flex-start; font-size: 14px; padding: 4px 12px; border-radius: 12px; background: var(--dark3); color: var(--sky); }
+  #serious .b { background: var(--dark3); border-radius: 6px 18px 18px 18px; padding: 13px 18px; font-size: 18px; line-height: 1.6; white-space: pre-line; }
+  #serious .sbtn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 14px; font-size: 17px; border: 0; }
+  #serious .sbtn svg { width: 22px; height: 22px; }
+  #serious .call { background: var(--beige); color: var(--dark); }
+  #serious .trust { background: transparent; color: var(--dInk); border: 1.2px solid #55607F; }
+  #serious .back { background: none; color: var(--dInk3); height: auto; padding: 6px; font-size: 15px; }
+  #serious .snote { font-size: 14px; color: var(--dInk3); min-height: 18px; text-align: center; }
+  body.serious #serious > * { animation: rise .7s ease both; }
+  body.serious #serious > :nth-child(1) { animation-delay: 1.4s; }  body.serious #serious > :nth-child(2) { animation-delay: 1.55s; }
+  body.serious #serious > :nth-child(3) { animation-delay: 2.05s; } body.serious #serious > :nth-child(4) { animation-delay: 2.55s; }
+  body.serious #serious > :nth-child(5) { animation-delay: 2.7s; }  body.serious #serious > :nth-child(n+6) { animation-delay: 2.85s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  body.serious #say { background: var(--dark3); color: var(--dInk); box-shadow: none; }
+  body.serious #status, body.serious #top small { color: var(--dInk3); }
+  body.serious #top { color: var(--dInk); }
+  body.serious form { background: var(--dark2); box-shadow: none; }
+  body.serious form input { background: var(--dark3); border-color: #3A4466; color: var(--dInk); }
+  body.serious form input::placeholder { color: var(--dInk3); }
+  body.serious .mic { background: transparent; border-color: #55607F; color: var(--dInk); }
+  body.serious .send { background: var(--beige); color: var(--dark); }
+  body.serious .pill, body.serious .seg { background: var(--dark2); border-color: #3A4466; color: var(--dInk3); }
+  body.serious .seg button { color: var(--dInk3); } body.serious .seg button[aria-pressed="true"] { background: var(--dark3); color: var(--dInk); }
+  body.serious .panel, body.serious #quick, body.serious #mine { display: none; }
+  body:has(.panel.on) #mine, body.serious #mine { display: none !important; }   /* 진지 모드에서도 내 말풍선은 숨김 (판과 겹쳤음) */   /* 왼쪽 판이 열리면 내 말풍선은 숨김 (지난 대화에 남아 있음) */
+  @media (prefers-reduced-motion: reduce) { #dark { transition: none; } body.serious #serious > *, .pop, .panel.on { animation: none; } }
+</style>
+</head>
+<body class="start">
+<div id="dark"></div>
+<div id="stage"><canvas id="cv" aria-label="바이 (누르면 손을 흔듦)"></canvas></div>
+<div id="say" aria-live="polite"></div>
+<div id="mine"></div>
+
+<div id="top">
+  <button class="ib" id="sideOpen" aria-label="메뉴 펼치기" title="메뉴 펼치기"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8.5 9v6"/></svg></button>
+  <b>바이</b><small id="when"></small>
+  <span class="sp"></span>
+  <!-- 낮·밤은 시간에 맞춰 알아서 바뀌지만 직접 바꿀 수도 있게 (12/21 사용자) -->
+  <div class="seg" id="dn" role="group" aria-label="배경 낮과 밤">
+    <button data-dn="day" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>낮</button>
+    <button data-dn="night" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>밤</button>
+  </div>
+</div>
+
+<!-- 왼쪽 메뉴: 위 아이콘으로 접고 펼침 (예전 데스크탑 목업의 목록 + Claude 앱 옆 메뉴처럼) -->
+<aside id="side" aria-label="메뉴">
+  <div class="sh"><button class="ib" id="sideClose" aria-label="메뉴 접기" title="메뉴 접기"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8.5 9v6"/></svg></button><b class="logo">굿바이</b></div>
+  <nav>
+    <button class="nv on" data-talk><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>대화</button>
+    <button class="nv" data-open="chatP"><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8"/><path d="M12 7.5V12l3 2"/></svg>지난 대화</button>
+    <button class="nv" data-open="rec"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>기록</button>
+    <button class="nv" data-open="setP"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button>
+  </nav>
+  <div class="slab">진행 중 고민</div><div id="sideIng"></div>
+  <div class="slab">해결한 고민</div><div id="sideDone"></div>
+  <button class="me" data-open="setP" title="설정"><span class="av">민</span>민서</button>
+</aside>
+
+<!-- 처음 시작: 방에서 바이를 고르고 인사 -->
+<section class="panel mid on" id="startP" aria-label="처음 시작">
+  <b style="font-size:22px">어떤 바이랑 이야기할래?</b>
+  <div class="pick" data-pick><button class="on" data-g="f"><img src="faces/av_기본.webp" alt=""><span>여자 바이</span></button><button data-g="m"><img src="faces/av_m_기본.webp" alt=""><span>남자 바이</span></button></div>
+  <p class="muted">먼저 말해 둘게. 나는 사람도 상담사도 아닌 AI야.</p>
+  <button class="btn" id="startBtn">반가워</button>
+  <button class="link" id="skipBtn">건너뛰기</button>
+</section>
+
+<!-- 지난 대화 -->
+<section class="panel tall" id="chatP" aria-label="지난 대화">
+  <div class="ph"><b>지난 대화</b><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="pb" id="chatBody"><div class="msgs" id="msgs"></div></div>
+</section>
+
+<!-- 기록: 목록과 달력 (폰과 같은 기록) -->
+<section class="panel tall" id="rec" aria-label="기록">
+  <div class="ph"><b>기록</b><div class="chips" id="viewSw"><button class="chip sel" data-v="list">목록</button><button class="chip line" data-v="cal">달력</button></div><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="pb" id="listView">
+    <div class="chips" id="filters"><button class="chip sel" data-f="all">전체</button><button class="chip line" data-f="진행 중">진행 중</button><button class="chip line" data-f="해결">해결</button></div>
+    <div id="items"></div>
+    <p class="sum">이번 달 해결한 고민 <span id="solved">2개</span></p>
+  </div>
+  <div class="pb" id="calView" hidden>
+    <div class="calhead"><button class="x" id="calPrev" aria-label="지난달"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><b id="calMonth">12월</b><button class="x" id="calNext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+    <div class="calgrid" id="calGrid"></div>
+    <div class="callegend"><span><i></i>고민</span><span><i class="plan"></i>일정</span></div>
+    <div class="dayhead" id="dayHead"></div>
+    <div id="dayItems"></div>
+    <button class="btn sec sm" id="planAdd">일정 넣기</button>
+  </div>
+</section>
+
+<!-- 설정 -->
+<section class="panel tall" id="setP" aria-label="설정">
+  <div class="ph"><b>설정</b><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="pb">
+    <div class="lab">바이 모습</div>
+    <div class="pick" data-pick><button class="on" data-g="f"><img src="faces/av_기본.webp" alt=""><span>여자 바이</span></button><button data-g="m"><img src="faces/av_m_기본.webp" alt=""><span>남자 바이</span></button></div>
+    <div class="lab">바이 표정 11개</div>
+    <div class="faces" id="faceRow"></div>
+    <div class="lab">목소리</div>
+    <div class="chips" id="voiceRow"></div>
+    <div class="lab">Gemini 목소리</div>
+    <div class="chips" id="voiceRowG"></div>
+    <div class="lab">대화</div>
+    <div class="set"><span>말투</span><span style="color:var(--ink3)">까칠하지만 다정하게</span></div>
+    <div class="set"><span>위험 신호엔 진지 모드</span><button class="chip line" id="seriousPrev">미리 보기</button></div>
+  </div>
+</section>
+
+<!-- 작은 행동: 책상에서 정하고 알림은 폰으로 -->
+<section class="panel mid" id="act" aria-label="작은 행동">
+  <div class="ph"><b>작은 행동</b><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <b style="font-size:22px">지금 할 것 하나만</b>
+  <div><b style="font-size:18px">15분만 목차 짜 보기</b><div class="prog"><i id="prog"></i></div></div>
+  <div class="lab">알림</div>
+  <div class="chips" id="alarm"><button class="chip sel">15분 뒤</button><button class="chip">밤 11시 반</button><button class="chip">내일 아침 9시</button></div>
+  <button class="btn" id="alarmBtn">알림 맞추기</button>
+</section>
+
+<!-- 기록 저장 -->
+<section class="panel mid" id="saveP" aria-label="기록 저장">
+  <div class="ph"><b>기록 저장</b><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div>
+    <b style="font-size:22px;display:block;margin:0 0 6px" id="saveTitle" contenteditable="false">과제 시작</b>
+    <p class="muted" id="saveSum" style="margin:0 0 6px">자료가 많아서 막혔던 날,<br>세 덩어리로 나눠 15분 목차부터</p>
+    <small id="saveDate" style="display:block;color:var(--ink3);font-size:13px;margin:0 0 12px"></small>
+    <div class="chips"><span class="chip tag">과제</span><span class="chip">진행 중</span></div>
+  </div>
+  <div style="display:flex;gap:8px"><button class="btn sec" id="editBtn">수정</button><button class="btn" id="saveBtn">저장</button></div>
+</section>
+
+<div class="ov" id="planOv"><div class="dialog" role="dialog" aria-label="일정 넣기">
+  <b style="font-size:18px">일정 넣기</b>
+  <small id="planDate" style="color:var(--ink3);font-size:13px;margin-top:-8px"></small>
+  <input class="sheetin" id="planText" placeholder="할 일 하나만 (예: 15분만 목차 짜 보기)" maxlength="30" aria-label="할 일">
+  <div class="lab">시간</div>
+  <div class="chips" id="planTime"><button class="chip sel">오전 9시</button><button class="chip">오후 3시</button><button class="chip">밤 9시</button><button class="chip">밤 11시 반</button></div>
+  <div style="display:flex;gap:8px;margin-top:4px"><button class="btn sec" id="planCancel">취소</button><button class="btn" id="planSave">넣기</button></div>
+</div></div>
+
+<div id="serious" role="region" aria-label="진지 모드">
+  <span class="spill">진지 모드</span>
+  <div class="b">말해 줘서 고마워.
+지금 그 마음, 혼자 두지 않을게.</div>
+  <div class="b">나는 AI라서 한계가 있어.
+지금은 사람과 바로 이야기했으면 해.</div>
+  <button class="sbtn call" id="callBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.910a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>자살예방상담 109 전화하기</button>
+  <button class="sbtn trust" id="trustBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>믿는 사람에게 연락하기</button>
+  <button class="sbtn back" id="backBtn">대화로 돌아가기</button>
+  <div class="snote" id="sNote"></div>
+</div>
+
+<div id="bar">
+  <div id="status"></div>
+  <div class="chips" id="quick"></div>
+  <form id="f">
+    <button type="button" class="mic" id="mic" aria-label="말하기" title="말하기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <input id="t" autocomplete="off" placeholder="바이한테 말하기…">
+    <button type="submit" class="send" aria-label="보내기" title="보내기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="voice.js"></script>
+</body>
+</html>
